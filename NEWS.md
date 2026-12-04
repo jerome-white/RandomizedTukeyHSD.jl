@@ -8,17 +8,17 @@ repository.
 
 ## Unreleased
 
-### Added: what counts as a block (#125)
+### Added: blocks that are not independent (#125)
 
-- A manual page, "What counts as a block", on data whose rows are not
-  independent blocks: repeated responses for one block and treatment (average
-  them) and blocks sampled together (make the cluster the block, with the
-  sum of its responses divided by the average cluster size, which gives the
-  test that shuffles a cluster as a whole; #121). The glossary defines
-  cluster and stratum.
+- The home page states that the test treats the blocks as independent units,
+  and a manual page, "Blocks that are not independent", says what goes wrong
+  when they are not (pseudoreplication: repeated responses for one block and
+  treatment, or blocks sampled together), what the library does about it,
+  and where to read more. The glossary defines pseudoreplication and
+  cluster.
 - The error for a block and treatment with more than one row in a tidy table
-  now says to average repeated responses and names that page. The error is
-  still thrown: the library does not choose the summary for you.
+  now says that the test takes one response per block and treatment, and
+  names that page.
 
 ## 0.2.0 (2026-11-16)
 

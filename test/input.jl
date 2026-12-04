@@ -39,8 +39,8 @@ const RT = RandomizedTukeyHSD
         @test_throws r"block \"b1\" and treatment \"A\"" RT.tidy_matrix(
             ["b1", "b1"], ["A", "A"], [1.0, 2.0]
         )
-        # the message names the manual page that says what to do instead
-        @test_throws r"average them first.*\"What counts as a block\"" (
+        # the message states the rule and names the manual page
+        @test_throws r"one response per block.*\"Blocks that are not" (
             RT.tidy_matrix(["b1", "b1"], ["A", "A"], [1.0, 2.0])
         )
     end
