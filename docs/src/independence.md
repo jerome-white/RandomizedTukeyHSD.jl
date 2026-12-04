@@ -41,12 +41,13 @@ their own block ids, and clusters.
   [doi:10.2307/1942661](https://doi.org/10.2307/1942661). The paper that
   named the problem, with a review of how often it occurred in published
   experiments.
-- Miller, E. (2024). Adding error bars to evals: a statistical approach to
-  language model evaluations.
-  [arXiv:2411.00640](https://arxiv.org/abs/2411.00640). For language model
-  evaluations: Section 3.1 on answering each question several times and
-  working from the question-level means, and Section 2.2 on questions drawn
-  in related groups (reading comprehension, translated questions).
+- Cochran, W. G. (1977). *Sampling Techniques*, 3rd edition. Wiley. The
+  standard text on sampling. Its chapters on single-stage cluster sampling
+  cover blocks sampled together, and its chapters on subsampling (two-stage
+  sampling) cover several measurements drawn from each sampled unit.
+- Kish, L. (1965). *Survey Sampling*. Wiley. Introduced the design effect:
+  how much a design such as cluster sampling changes the variance of an
+  estimate, compared with a simple random sample of the same size.
 - Hayes, R. J. and Moulton, L. H. (2017). *Cluster Randomised Trials*, 2nd
   edition. CRC Press. The chapter "Analysis Based on Cluster-level Summaries"
   analyzes clustered data through one summary per cluster.
@@ -56,8 +57,8 @@ their own block ids, and clusters.
   [doi:10.1093/qje/qjac038](https://doi.org/10.1093/qje/qjac038). When
   clustering needs to be accounted for, and why that depends on the design.
 
-Most of these sources work with standard errors, or with trials in which a whole
-cluster receives one treatment. In this package every block receives every
-treatment, and the test is a randomization test, so their methods do not
-carry over word for word. Adapting them to your data is part of your
-analysis.
+Most of these sources work with the variance of estimates, or with trials in
+which a whole cluster receives one treatment. In this package every block
+receives every treatment, and the test is a randomization test, so their
+methods do not carry over word for word. Adapting them to your data is part
+of your analysis.
