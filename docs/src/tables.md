@@ -45,7 +45,8 @@ Wide names the treatments by the column names, as the table gives them
 blocks and treatments in the order they first appear. A missing response, or a
 block and treatment with no row, is rejected like a `NaN`. A block and
 treatment with more than one row is rejected too (see
-[What counts as a block](@ref)). A real matrix takes the matrix constructor.
+[Blocks that are not independent](@ref)). A real matrix takes the matrix
+constructor.
 
 ## Reading a CSV
 

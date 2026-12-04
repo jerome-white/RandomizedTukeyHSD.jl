@@ -1,0 +1,63 @@
+# Blocks that are not independent
+
+Each trial shuffles the responses within every block, and it shuffles each
+block independently of the others. So the test treats the blocks as
+independent units. When they are not, the shuffled ranges vary less than the
+responses do, and the p-values are too small. The test still runs, and
+nothing in its output shows the problem.
+
+Treating observations that are not independent as if they were is called
+*pseudoreplication* (Hurlbert, 1984). Two forms of it are common in data for
+this package:
+
+- **Repeated responses.** One treatment is measured several times in one
+  block: a language model answers one question several times, a lab measures
+  one sample in replicate, a rater scores one item twice. Entered as separate
+  blocks, the repeats count as independent blocks.
+- **Blocks sampled together.** Several blocks were drawn as a group, and a
+  treatment's responses are correlated within the group: several questions
+  about one passage, one problem translated into several languages, patients
+  of one clinic. Such a group is a *cluster*. Entered as they are, the blocks
+  of a cluster count as independent blocks.
+
+Whether blocks form clusters is a question of how they were collected.
+Abadie et al. (2023) argue that whether to account for clustering is a
+question of design, of how units were sampled or how treatments were
+assigned, and not of correlation in the data alone.
+
+## What the library does
+
+A tidy table with more than one row for a block and treatment is rejected,
+with an error that names the pair. The library does not combine the rows for
+you: how to summarize repeated responses is part of your analysis, as with
+[Missing responses](@ref). The library cannot detect the other cases, because
+they are facts about how the data were collected: repeats that were given
+their own block ids, and clusters.
+
+## Where to read more
+
+- Hurlbert, S. H. (1984). Pseudoreplication and the design of ecological
+  field experiments. *Ecological Monographs* 54(2), 187-211.
+  [doi:10.2307/1942661](https://doi.org/10.2307/1942661). The paper that
+  named the problem, with a review of how often it occurred in published
+  experiments.
+- Miller, E. (2024). Adding error bars to evals: a statistical approach to
+  language model evaluations.
+  [arXiv:2411.00640](https://arxiv.org/abs/2411.00640). For language model
+  evaluations: Section 3.1 on answering each question several times and
+  working from the question-level means, and Section 2.2 on questions drawn
+  in related groups (reading comprehension, translated questions).
+- Hayes, R. J. and Moulton, L. H. (2017). *Cluster Randomised Trials*, 2nd
+  edition. CRC Press. The chapter "Analysis Based on Cluster-level Summaries"
+  analyzes clustered data through one summary per cluster.
+- Abadie, A., Athey, S., Imbens, G. W. and Wooldridge, J. M. (2023). When
+  should you adjust standard errors for clustering? *The Quarterly Journal of
+  Economics* 138(1), 1-35.
+  [doi:10.1093/qje/qjac038](https://doi.org/10.1093/qje/qjac038). When
+  clustering needs to be accounted for, and why that depends on the design.
+
+Most of these sources work with standard errors, or with trials in which a whole
+cluster receives one treatment. In this package every block receives every
+treatment, and the test is a randomization test, so their methods do not
+carry over word for word. Adapting them to your data is part of your
+analysis.
