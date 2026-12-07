@@ -15,3 +15,9 @@ The method comes from information retrieval, so the citations and the
 reference tests (which compare with Sakai's code) keep that tool's own words
 where they quote it. Earlier versions of this package, its issues and its pull
 requests used the words in the last column.
+
+Two more words are used on [Blocks that are not independent](@ref).
+*Pseudoreplication* is treating observations that are not independent as if
+they were (Hurlbert, 1984). A *cluster* is a group of blocks sampled together,
+whose responses are correlated within a treatment, such as several questions
+about one passage.

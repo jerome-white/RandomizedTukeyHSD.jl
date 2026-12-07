@@ -6,6 +6,20 @@ particular, so that someone reading an old issue or pull request can find
 what a term became. The numbers are issues and pull requests of the
 repository.
 
+## Unreleased
+
+### Added: blocks that are not independent (#125)
+
+- The home page states that the test treats the blocks as independent units,
+  and a manual page, "Blocks that are not independent", says what goes wrong
+  when they are not (pseudoreplication: repeated responses for one block and
+  treatment, or blocks sampled together), what the library does about it,
+  and where to read more. The glossary defines pseudoreplication and
+  cluster.
+- The error for a block and treatment with more than one row in a tidy table
+  now says that the test takes one response per block and treatment, and
+  names that page.
+
 ## 0.2.0 (2026-11-16)
 
 The p-values for a fixed generator state differ from those of 0.1.0, which

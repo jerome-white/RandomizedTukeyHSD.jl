@@ -58,7 +58,9 @@ function tidy_matrix(blocks, treatments, responses)
 
         if seen[row, col]
             msg = "more than one response for block $(repr(blocks[i])) " *
-                  "and treatment $(repr(treatments[i]))"
+                  "and treatment $(repr(treatments[i])); the test takes one " *
+                  "response per block and treatment (see \"Blocks that " *
+                  "are not independent\" in the manual)"
             throw(ArgumentError(msg))
         end
 

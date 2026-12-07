@@ -11,7 +11,9 @@ responses are shuffled across treatments within every block, and the largest
 minus the smallest treatment mean is recorded. A pair's p-value is the
 fraction of trials whose range is at least the pair's observed difference. It
 is not corrected by adding one to the count, so a p-value of 0 means
-p < 1/`trials`.
+p < 1/`trials`. Each block is shuffled independently of the others, so the
+test treats the blocks as independent units (see
+[Blocks that are not independent](@ref)).
 
 !!! note "Status"
     Version 0.2.0.
