@@ -40,16 +40,20 @@ their own block ids, and clusters.
   [doi:10.2307/1942661](https://doi.org/10.2307/1942661). The paper that
   named the problem, with a review of how often it occurred in published
   experiments.
-- Cochran, W. G. (1977). *Sampling Techniques*, 3rd edition. Wiley. The
-  standard text on sampling. Its chapters on single-stage cluster sampling
-  cover blocks sampled together, and its chapters on subsampling (two-stage
-  sampling) cover several measurements drawn from each sampled unit.
-- Kish, L. (1965). *Survey Sampling*. Wiley. Introduced the design effect:
-  how much a design such as cluster sampling changes the variance of an
-  estimate, compared with a simple random sample of the same size.
+- Cochran, W. G. (1977). *Sampling Techniques*, 3rd edition. Wiley.
+  ISBN 978-0-471-16240-7. The standard text on sampling. Its chapters on
+  single-stage cluster sampling cover blocks sampled together, and its
+  chapters on subsampling (two-stage sampling) cover several measurements
+  drawn from each sampled unit.
+- Kish, L. (1965). *Survey Sampling*. Wiley. ISBN 978-0-471-10949-5 (1995
+  reprint). Introduced the design effect: how much a design such as cluster
+  sampling changes the variance of an estimate, compared with a simple random
+  sample of the same size.
 - Hayes, R. J. and Moulton, L. H. (2017). *Cluster Randomised Trials*, 2nd
-  edition. CRC Press. The chapter "Analysis Based on Cluster-level Summaries"
-  analyzes clustered data through one summary per cluster.
+  edition. Chapman and Hall/CRC.
+  [doi:10.4324/9781315370286](https://doi.org/10.4324/9781315370286). The
+  chapter "Analysis Based on Cluster-level Summaries" analyzes clustered data
+  through one summary per cluster.
 - Abadie, A., Athey, S., Imbens, G. W. and Wooldridge, J. M. (2023). When
   should you adjust standard errors for clustering? *The Quarterly Journal of
   Economics* 138(1), 1-35.
