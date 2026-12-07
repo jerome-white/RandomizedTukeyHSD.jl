@@ -11,14 +11,13 @@ Treating observations that are not independent as if they were is called
 this package:
 
 - **Repeated responses.** One treatment is measured several times in one
-  block: a language model answers one question several times, a lab measures
-  one sample in replicate, a rater scores one item twice. Entered as separate
-  blocks, the repeats count as independent blocks.
+  block: a randomized algorithm is run several times on one dataset, a lab
+  measures one sample in replicate, a rater scores one item twice. Entered as
+  separate blocks, the repeats count as independent blocks.
 - **Blocks sampled together.** Several blocks were drawn as a group, and a
   treatment's responses are correlated within the group: several questions
-  about one passage, one problem translated into several languages, patients
-  of one clinic. Such a group is a *cluster*. Entered as they are, the blocks
-  of a cluster count as independent blocks.
+  about one passage, patients of one clinic. Such a group is a *cluster*.
+  Entered as they are, the blocks of a cluster count as independent blocks.
 
 Whether blocks form clusters is a question of how they were collected.
 Abadie et al. (2023) argue that whether to account for clustering is a
