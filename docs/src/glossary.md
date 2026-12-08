@@ -6,7 +6,7 @@ maps to the words of the fields it is used in:
 
 | Here        | In information retrieval | In machine learning   | Formerly |
 |-------------|--------------------------|-----------------------|----------|
-| block       | topic                    | dataset, fold, seed   | topic    |
+| block       | topic                    | dataset               | topic    |
 | treatment   | system                   | model, method         | system   |
 | response    | score                    | metric, accuracy      | score    |
 | `trials`    | B                        | number of resamples   | `B`      |

@@ -2,7 +2,7 @@
     RandomizedTukeyHSD
 
 The randomized Tukey HSD test for comparing many treatments (systems, models,
-methods) over a shared set of blocks (topics, datasets, folds).
+methods) over a shared set of blocks (topics, datasets).
 
 ```julia
 using Random, RandomizedTukeyHSD

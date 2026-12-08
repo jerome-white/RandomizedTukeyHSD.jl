@@ -7,7 +7,7 @@
 
 A Julia implementation of the randomized Tukey HSD test for comparing
 many treatments (systems, models, methods) over a shared set of blocks
-(topics, datasets, folds). The method is described by
+(topics, datasets). The method is described by
 Carterette ([2012](https://doi.org/10.1145/2094072.2094076)) and
 advocated by Sakai
 ([2018](https://doi.org/10.1007/978-981-13-1199-4_4)).
