@@ -19,6 +19,11 @@ this package:
   about one passage, patients of one clinic. Such a group is a *cluster*.
   Entered as they are, the blocks of a cluster count as independent blocks.
 
+The folds of a cross-validation are a case to watch for. They share training
+data, so their results are correlated: in 10-fold cross-validation, each pair
+of training sets shares 80% of the examples (Dietterich, 1998). Entered as
+blocks, the folds of one dataset count as independent blocks.
+
 Whether blocks form clusters is a question of how they were collected.
 Abadie et al. (2023) argue that whether to account for clustering is a
 question of design, of how units were sampled or how treatments were
@@ -57,6 +62,12 @@ their own block ids, and clusters.
   Economics* 138(1), 1-35.
   [doi:10.1093/qje/qjac038](https://doi.org/10.1093/qje/qjac038). When
   clustering needs to be accounted for, and why that depends on the design.
+- Dietterich, T. G. (1998). Approximate statistical tests for comparing
+  supervised classification learning algorithms. *Neural Computation* 10(7),
+  1895-1923.
+  [doi:10.1162/089976698300017197](https://doi.org/10.1162/089976698300017197).
+  Tests for comparing two learning algorithms on one dataset, and what
+  overlapping training sets do to them.
 
 Most of these sources work with the variance of estimates, or with trials in
 which a whole cluster receives one treatment. In this package every block

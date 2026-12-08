@@ -19,6 +19,10 @@ repository.
 - The error for a block and treatment with more than one row in a tidy table
   now says that the test takes one response per block and treatment, and
   names that page.
+- Folds and seeds are no longer given as examples of blocks (#128). The folds
+  of one dataset share training data, and several seeds on one dataset are
+  repeated runs, so neither gives independent blocks. The manual page names
+  folds as a case to watch for.
 
 ## 0.2.0 (2026-11-16)
 
