@@ -1,0 +1,7 @@
+# The default style, set to the conventions of this repository. A call that
+# does not fit on a line has one argument per line.
+margin = 80
+always_for_in = true             # `for i in 1:n`, not `for i = 1:n`
+whitespace_in_kwargs = false     # `f(x; trials=10)`
+whitespace_typedefs = true       # `Dict{K, V}`
+whitespace_ops_in_indices = true # `x[(i + 1):n]`

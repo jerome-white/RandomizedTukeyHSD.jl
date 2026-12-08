@@ -13,19 +13,23 @@ RandomizedTukeyHSD.emit(monitor::Collect, checkpoint::Checkpoint) =
     push!(monitor.seen, checkpoint)
 
 @testset "monitors" begin
-    responses = [0.10 0.40 0.70; 0.20 0.50 0.60; 0.15 0.45 0.80;
-                 0.25 0.35 0.65]
+    responses = [
+        0.10 0.40 0.70;
+        0.20 0.50 0.60;
+        0.15 0.45 0.80;
+        0.25 0.35 0.65
+    ]
     problem = RandomizedTukeyProblem(responses; treatments=["A", "B", "C"])
     rule = FixedTrials(300)    # 4 full chunks of 64 and one of 44
 
     plain = solve(problem, rule; rng=Xoshiro(1))
 
     @testset "NoMonitor is the default and does nothing" begin
-        @test solve(problem, rule; rng=Xoshiro(1), monitor=NoMonitor()) ==
-            plain
+        @test solve(problem, rule; rng=Xoshiro(1), monitor=NoMonitor()) == plain
         @test init(problem, rule; rng=Xoshiro(1)).monitor isa NoMonitor
         @test RandomizedTukeyHSD.emit(
-            NoMonitor(), Checkpoint(1, 2, MonteCarloPValue[], false)
+            NoMonitor(),
+            Checkpoint(1, 2, MonteCarloPValue[], false),
         ) === nothing
     end
 
@@ -34,8 +38,8 @@ RandomizedTukeyHSD.emit(monitor::Collect, checkpoint::Checkpoint) =
         solve(problem, rule; rng=Xoshiro(1), monitor=monitor, every=100)
 
         # 100 trials is two chunks: 128 and 256 trials, then the last
-        @test [ c.trials for c in monitor.seen ] == [128, 256, 300]
-        @test [ c.done for c in monitor.seen ] == [false, false, true]
+        @test [c.trials for c in monitor.seen] == [128, 256, 300]
+        @test [c.done for c in monitor.seen] == [false, false, true]
         @test all(c -> c.planned == 300, monitor.seen)
     end
 
@@ -44,27 +48,31 @@ RandomizedTukeyHSD.emit(monitor::Collect, checkpoint::Checkpoint) =
         solve(problem, rule; rng=Xoshiro(1), monitor=monitor)
 
         # 1% of 300 is 3 trials, so one chunk at a time
-        @test [ c.trials for c in monitor.seen ] == [64, 128, 192, 256, 300]
+        @test [c.trials for c in monitor.seen] == [64, 128, 192, 256, 300]
     end
 
     @testset "a checkpoint has the p-values so far" begin
         monitor = Collect()
-        results = solve(problem, rule; rng=Xoshiro(1), monitor=monitor,
-                        every=64)
+        results =
+            solve(problem, rule; rng=Xoshiro(1), monitor=monitor, every=64)
         last = monitor.seen[end]
 
         @test last.pvalues isa Vector{MonteCarloPValue}
         @test all(p -> p.trials == 300, last.pvalues)
-        @test [ pvalue(p) for p in last.pvalues ] ==
-            [ r.pvalue for r in results ]
-        @test [ p.trials for p in monitor.seen[2].pvalues ] == [128, 128, 128]
+        @test [pvalue(p) for p in last.pvalues] == [r.pvalue for r in results]
+        @test [p.trials for p in monitor.seen[2].pvalues] == [128, 128, 128]
     end
 
     @testset "the results do not depend on the monitor or its spacing" begin
         for every in (1, 64, 65, 100, 300, 1000)
             monitor = Collect()
-            results = solve(problem, rule; rng=Xoshiro(1),
-                            monitor=monitor, every=every)
+            results = solve(
+                problem,
+                rule;
+                rng=Xoshiro(1),
+                monitor=monitor,
+                every=every,
+            )
             @test results == plain
             @test monitor.seen[end].done
         end
@@ -104,21 +112,33 @@ RandomizedTukeyHSD.emit(monitor::Collect, checkpoint::Checkpoint) =
     @testset "every must be positive" begin
         @test_throws ArgumentError init(problem, rule; every=0)
         @test_throws r"every must be positive, got -5" init(
-            problem, rule; every=-5
+            problem,
+            rule;
+            every=-5,
         )
     end
 
     @testset "LogMonitor" begin
         @testset "emits nothing at the default level" begin
-            @test_logs solve(problem, rule; rng=Xoshiro(1),
-                             monitor=LogMonitor(), every=64)
+            @test_logs solve(
+                problem,
+                rule;
+                rng=Xoshiro(1),
+                monitor=LogMonitor(),
+                every=64,
+            )
         end
 
         @testset "records at level -1 with progress keys" begin
             logger = Test.TestLogger(min_level=LogLevel(-1))
             results = with_logger(logger) do
-                solve(problem, rule; rng=Xoshiro(1), monitor=LogMonitor(),
-                      every=100)
+                solve(
+                    problem,
+                    rule;
+                    rng=Xoshiro(1),
+                    monitor=LogMonitor(),
+                    every=100,
+                )
             end
             @test results == plain
 
@@ -126,9 +146,9 @@ RandomizedTukeyHSD.emit(monitor::Collect, checkpoint::Checkpoint) =
             @test length(logs) == 3
             @test all(l -> l.level == LogLevel(-1), logs)
             @test all(l -> l.message == "Randomized Tukey HSD", logs)
-            @test [ l.kwargs[:trials] for l in logs ] == [128, 256, 300]
+            @test [l.kwargs[:trials] for l in logs] == [128, 256, 300]
             @test all(l -> l.kwargs[:planned] == 300, logs)
-            progress = [ l.kwargs[:progress] for l in logs ]
+            progress = [l.kwargs[:progress] for l in logs]
             @test progress == [128 / 300, 256 / 300, "done"]
             @test length(unique(l.id for l in logs)) == 1
             @test logs[end].kwargs[:pvalues] isa Vector{MonteCarloPValue}

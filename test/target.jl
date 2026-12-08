@@ -46,8 +46,8 @@ using Test
     @testset "HDIWidth is the width hdi reports" begin
         target = HDIWidth(0.01; prior=(2, 3))
         n = trials_for(target; p=0.2)
-        (lower, upper) = hdi(MonteCarloPValue(round(Int, 0.2n), n);
-                             prior=(2, 3))
+        (lower, upper) =
+            hdi(MonteCarloPValue(round(Int, 0.2n), n); prior=(2, 3))
 
         # the count is rounded for hdi, which can move the width a little
         @test isapprox(upper - lower, 0.01; rtol=0.01)
@@ -67,9 +67,9 @@ using Test
         @test trials_for(HDIWidth(0.01)) < trials_for(HDIWidth(0.005))
         @test trials_for(HDIWidth(0.01); p=0.05) < trials_for(HDIWidth(0.01))
         @test trials_for(HDIWidth(0.01; level=0.9)) <
-            trials_for(HDIWidth(0.01; level=0.99))
+              trials_for(HDIWidth(0.01; level=0.99))
         @test trials_for(StandardError(0.01); p=0.05) <
-            trials_for(StandardError(0.01))
+              trials_for(StandardError(0.01))
     end
 
     @testset "HDIWidth checks its arguments" begin

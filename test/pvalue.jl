@@ -70,10 +70,12 @@ end
 
     @testset "values" begin
         # computed independently, by a grid search over the Beta posterior
-        for (k, n, lower, upper) in ((49, 1000, 0.03675, 0.06356),
-                                     (490, 10_000, 0.04488, 0.05335),
-                                     (4900, 100_000, 0.04767, 0.05035),
-                                     (3, 1000, 0.00071, 0.00792))
+        for (k, n, lower, upper) in (
+            (49, 1000, 0.03675, 0.06356),
+            (490, 10_000, 0.04488, 0.05335),
+            (4900, 100_000, 0.04767, 0.05035),
+            (3, 1000, 0.00071, 0.00792),
+        )
             (lo, hi) = hdi(P(k, n))
             @test isapprox(lo, lower; atol=1e-5)
             @test isapprox(hi, upper; atol=1e-5)
@@ -93,12 +95,15 @@ end
 
                 # equal density at both ends, the condition for the
                 # shortest interval
-                @test isapprox(logdensity(lo, a, b), logdensity(hi, a, b);
-                               atol=1e-5)
+                @test isapprox(
+                    logdensity(lo, a, b),
+                    logdensity(hi, a, b);
+                    atol=1e-5,
+                )
 
                 # no interval of that probability on a grid is shorter
                 shortest = Inf
-                for tail in range(0, 1 - level, length=2001)[2:end-1]
+                for tail in range(0, 1 - level, length=2001)[2:(end - 1)]
                     x = RandomizedTukeyHSD._quantile(a, b, tail)
                     y = RandomizedTukeyHSD._quantile(a, b, tail + level)
                     shortest = min(shortest, y - x)
@@ -160,9 +165,11 @@ end
 
     @testset "the interval narrows with trials and widens with level" begin
         width(p; level=0.95) = -(-(hdi(p; level=level)...))
-        @test width(P(5000, 100_000)) < width(P(500, 10_000)) <
+        @test width(P(5000, 100_000)) <
+              width(P(500, 10_000)) <
               width(P(50, 1000))
-        @test width(P(500, 1000); level=0.9) < width(P(500, 1000)) <
+        @test width(P(500, 1000); level=0.9) <
+              width(P(500, 1000)) <
               width(P(500, 1000); level=0.99)
     end
 
@@ -188,23 +195,30 @@ end
 
     @testset "values" begin
         # uniform prior; Beta(50, 952), Beta(491, 9511), Beta(4901, 95_101)
-        @test isapprox(probability_below(P(49, 1000), 0.05), 0.5231;
-                       atol=1e-4)
-        @test isapprox(probability_below(P(490, 10_000), 0.05), 0.6673;
-                       atol=1e-4)
-        @test isapprox(probability_below(P(4900, 100_000), 0.05), 0.9260;
-                       atol=1e-4)
+        @test isapprox(probability_below(P(49, 1000), 0.05), 0.5231; atol=1e-4)
+        @test isapprox(
+            probability_below(P(490, 10_000), 0.05),
+            0.6673;
+            atol=1e-4,
+        )
+        @test isapprox(
+            probability_below(P(4900, 100_000), 0.05),
+            0.9260;
+            atol=1e-4,
+        )
 
         # Jeffreys' prior gives 0.55 at 1000 trials
         @test isapprox(
             probability_below(P(49, 1000), 0.05; prior=(0.5, 0.5)),
-            0.5492; atol=1e-4
+            0.5492;
+            atol=1e-4,
         )
     end
 
     @testset "it is the posterior distribution function" begin
         (lo, hi) = hdi(P(150, 500))
-        covered = probability_below(P(150, 500), hi) -
+        covered =
+            probability_below(P(150, 500), hi) -
             probability_below(P(150, 500), lo)
         @test isapprox(covered, 0.95; atol=1e-8)
 
@@ -216,13 +230,16 @@ end
         p = P(150, 500)
         @test probability_below(p, 0) == 0
         @test probability_below(p, 1) == 1
-        @test issorted([ probability_below(p, a) for a in 0:0.05:1 ])
+        @test issorted([probability_below(p, a) for a in 0:0.05:1])
     end
 
     @testset "argument checks" begin
         @test_throws ArgumentError probability_below(P(5, 100), -0.01)
         @test_throws ArgumentError probability_below(P(5, 100), 1.01)
-        @test_throws ArgumentError probability_below(P(5, 100), 0.05;
-                                                     prior=(0, 1))
+        @test_throws ArgumentError probability_below(
+            P(5, 100),
+            0.05;
+            prior=(0, 1),
+        )
     end
 end

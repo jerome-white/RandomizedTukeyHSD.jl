@@ -20,12 +20,19 @@ function main()
 
     println("- Julia: ", VERSION)
     println("- CPU: ", cpu.model, " (", Sys.CPU_THREADS, " threads)")
-    println("- Threads: ", Threads.nthreads(), " default, ",
-            Threads.nthreads(:interactive), " interactive")
+    println(
+        "- Threads: ",
+        Threads.nthreads(),
+        " default, ",
+        Threads.nthreads(:interactive),
+        " interactive",
+    )
     println("- Load average: ", join(round.(Sys.loadavg(); digits=2), " "))
     println()
-    println("| treatments | blocks | trials | median (ms) | us/trial | ",
-            "min (ms) | MiB | allocs |")
+    println(
+        "| treatments | blocks | trials | median (ms) | us/trial | ",
+        "min (ms) | MiB | allocs |",
+    )
     println("|--:|--:|--:|--:|--:|--:|--:|--:|")
 
     for ntreatments in TREATMENTS, nblocks in BLOCKS, trials in TRIALS
@@ -36,22 +43,20 @@ function main()
         # compile and warm up outside the measurement
         solve(problem, FixedTrials(10))
 
-        trial = @benchmark(
-            solve($problem, $rule),
-            samples=10,
-            seconds=60,
-            evals=1
-        )
+        trial =
+            @benchmark(solve($problem, $rule), samples=10, seconds=60, evals=1)
         median_ns = time(median(trial))
-        @printf("| %d | %d | %d | %.1f | %.2f | %.1f | %.1f | %d |\n",
-                ntreatments,
-                nblocks,
-                trials,
-                median_ns / 1e6,
-                median_ns / 1e3 / trials,
-                time(minimum(trial)) / 1e6,
-                trial.memory / 2^20,
-                trial.allocs)
+        @printf(
+            "| %d | %d | %d | %.1f | %.2f | %.1f | %.1f | %d |\n",
+            ntreatments,
+            nblocks,
+            trials,
+            median_ns / 1e6,
+            median_ns / 1e3 / trials,
+            time(minimum(trial)) / 1e6,
+            trial.memory / 2^20,
+            trial.allocs
+        )
     end
 end
 

@@ -23,9 +23,8 @@ const PRINTED = 1e-5  # Sakai's code prints six significant digits
 tolerance(p, trials) = Z * sqrt(p * (1 - p) / trials) + 1 / trials
 
 @testset "exact enumeration" begin
-    @test sort(permutations_of(3)) == [
-        [1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1],
-    ]
+    @test sort(permutations_of(3)) ==
+          [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
     @test length(permutations_of(4)) == 24
 
     # two blocks where A always beats B by 1: the range is 1 when both or
@@ -48,8 +47,7 @@ end
     exact = exact_pvalues(responses)
 
     Random.seed!(1)
-    results = tukey(responses; trials=TRIALS,
-                    treatments=treatments)
+    results = tukey(responses; trials=TRIALS, treatments=treatments)
 
     @test length(results) == length(exact) == length(sakai)
 
@@ -75,9 +73,8 @@ end
     exact = exact_pvalues(responses)
     trials = 50_000
 
-    results = tukey_chunked(
-        Xoshiro(chunk), responses, trials, treatments, chunk
-    )
+    results =
+        tukey_chunked(Xoshiro(chunk), responses, trials, treatments, chunk)
 
     for (r, p) in zip(results, exact)
         @test abs(r.pvalue - p) <= tolerance(p, trials)
@@ -105,8 +102,7 @@ end
 
     trials = 4 * TRIALS
     Random.seed!(1)
-    results = tukey(responses; trials=trials,
-                    treatments=treatments)
+    results = tukey(responses; trials=trials, treatments=treatments)
 
     # what the library says it computes
     for (r, p) in zip(results, plain)
@@ -115,5 +111,5 @@ end
 
     # what the method means
     @test_broken abs(results[1].pvalue - exact[1]) <=
-        tolerance(exact[1], trials)
+                 tolerance(exact[1], trials)
 end

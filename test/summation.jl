@@ -34,9 +34,8 @@ using Random
         observed = maximum(means) - minimum(means)
 
         for relabeling in permutations_of(4)
-            relabeled = RandomizedTukeyHSD._row_means!(
-                zeros(4), data[relabeling, :]
-            )
+            relabeled =
+                RandomizedTukeyHSD._row_means!(zeros(4), data[relabeling, :])
             @test maximum(relabeled) - minimum(relabeled) == observed
         end
     end

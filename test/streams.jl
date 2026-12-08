@@ -30,14 +30,15 @@ using Statistics
         # the draws of one trial with each other
         limit = 5 / sqrt(n)
         for j in 1:3
-            @test abs(cor(draws[1:end-1, j], draws[2:end, j])) < limit
+            @test abs(cor(draws[1:(end - 1), j], draws[2:end, j])) < limit
         end
         @test abs(cor(draws[:, 1], draws[:, 2])) < limit
         @test abs(cor(draws[:, 2], draws[:, 3])) < limit
 
         # indices that differ by a power of two, where bad mixing shows
         for lag in (2, 4, 64, 1024)
-            @test abs(cor(draws[1:end-lag, 1], draws[1+lag:end, 1])) < limit
+            @test abs(cor(draws[1:(end - lag), 1], draws[(1 + lag):end, 1])) <
+                  limit
         end
     end
 end

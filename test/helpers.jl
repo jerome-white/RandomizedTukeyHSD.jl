@@ -30,9 +30,9 @@ end
 # Reads a tidy CSV (block,treatment,response) into a blocks x treatments
 # matrix, with blocks and treatments in order of first appearance.
 function read_responses(path)
-    rows = [ split(line, ',') for line in readlines(path)[2:end] ]
+    rows = [split(line, ',') for line in readlines(path)[2:end]]
     blocks = unique(first.(rows))
-    treatments = unique([ r[2] for r in rows ])
+    treatments = unique([r[2] for r in rows])
 
     responses = zeros(length(blocks), length(treatments))
     for (block, treatment, response) in rows
@@ -48,7 +48,7 @@ end
 # test/reference/sakai_reference.sh, into a Dict mapping
 # (treatment1, treatment2) to (difference, pvalue).
 function read_reference(path)
-    reference = Dict{Tuple{String,String},Tuple{Float64,Float64}}()
+    reference = Dict{Tuple{String, String}, Tuple{Float64, Float64}}()
     for line in readlines(path)[2:end]
         (a, b, difference, pvalue) = split(line, ',')
         reference[(a, b)] = (parse(Float64, difference), parse(Float64, pvalue))
@@ -61,10 +61,7 @@ end
 function permutations_of(n)
     n == 1 && return [[1]]
 
-    return [
-        insert!(copy(p), i, n)
-        for p in permutations_of(n - 1) for i in 1:n
-    ]
+    return [insert!(copy(p), i, n) for p in permutations_of(n - 1) for i in 1:n]
 end
 
 # The mean of each column, adding its entries top to bottom. This is written
@@ -96,17 +93,16 @@ end
 function exact_pvalues(responses; tol=1e-9)
     (nblocks, ntreatments) = size(responses)
     means = column_means(responses)
-    pairs = [ (j, k) for j in 1:ntreatments-1 for k in j+1:ntreatments ]
-    observed = [ abs(means[j] - means[k]) for (j, k) in pairs ]
+    pairs = [(j, k) for j in 1:(ntreatments - 1) for k in (j + 1):ntreatments]
+    observed = [abs(means[j] - means[k]) for (j, k) in pairs]
 
     arrangements = permutations_of(ntreatments)
     counts = zeros(Int, length(pairs))
     total = 0
 
     for choice in Iterators.product(ntuple(_ -> arrangements, nblocks)...)
-        shuffled = [
-            responses[t, choice[t][s]] for t in 1:nblocks, s in 1:ntreatments
-        ]
+        shuffled =
+            [responses[t, choice[t][s]] for t in 1:nblocks, s in 1:ntreatments]
         m = column_means(shuffled)
         d = maximum(m) - minimum(m)
         counts .+= d .>= observed .- tol

@@ -55,7 +55,7 @@ function MonteCarloPValue(pvalue::AbstractFloat, trials::Integer)
     scaled = pvalue * trials
     exceeding = round(Int, scaled)
     if !(0 <= pvalue <= 1) ||
-        !isapprox(scaled, exceeding; atol=1e-6, rtol=1e-12)
+       !isapprox(scaled, exceeding; atol=1e-6, rtol=1e-12)
         msg = "pvalue $pvalue is not a count out of $trials trials"
         throw(ArgumentError(msg))
     end

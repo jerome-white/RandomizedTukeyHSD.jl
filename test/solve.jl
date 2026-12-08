@@ -20,12 +20,17 @@ using Tables
         @test problem.responses == responses
         @test problem.treatments == [:a, :b, :c]
 
-        tidy = (block=repeat(["b1", "b2", "b3"], 3),
-                treatment=repeat(["A", "B", "C"], inner=3),
-                response=vec(responses))
-        problem = RandomizedTukeyProblem(tidy; block=:block,
-                                         treatment=:treatment,
-                                         response=:response)
+        tidy = (
+            block=repeat(["b1", "b2", "b3"], 3),
+            treatment=repeat(["A", "B", "C"], inner=3),
+            response=vec(responses),
+        )
+        problem = RandomizedTukeyProblem(
+            tidy;
+            block=:block,
+            treatment=:treatment,
+            response=:response,
+        )
         @test problem.responses == responses
         @test problem.treatments == ["A", "B", "C"]
     end
@@ -33,10 +38,11 @@ using Tables
     @testset "it cannot be invalid" begin
         @test_throws ArgumentError RandomizedTukeyProblem(responses[:, 1:1])
         @test_throws r"at least two treatments" RandomizedTukeyProblem(
-            responses[:, 1:1]
+            responses[:, 1:1],
         )
         @test_throws DimensionMismatch RandomizedTukeyProblem(
-            responses; treatments=["A", "B"]
+            responses;
+            treatments=["A", "B"],
         )
 
         nan = copy(responses)
@@ -56,8 +62,12 @@ end
 end
 
 @testset "init, solve! and solve" begin
-    responses = [0.10 0.40 0.70; 0.20 0.50 0.60; 0.15 0.45 0.80;
-                 0.25 0.35 0.65]
+    responses = [
+        0.10 0.40 0.70;
+        0.20 0.50 0.60;
+        0.15 0.45 0.80;
+        0.25 0.35 0.65
+    ]
     treatments = ["A", "B", "C"]
     problem = RandomizedTukeyProblem(responses; treatments=treatments)
     rule = FixedTrials(300)
@@ -104,20 +114,24 @@ end
     @testset "a table gives the same results as the matrix" begin
         table = (A=responses[:, 1], B=responses[:, 2], C=responses[:, 3])
         results = solve(RandomizedTukeyProblem(table), rule; rng=Xoshiro(1))
-        @test [ r.pvalue for r in results ] == [ r.pvalue for r in expected ]
+        @test [r.pvalue for r in results] == [r.pvalue for r in expected]
     end
 end
 
 @testset "step!, trials and pvalues" begin
-    responses = [0.10 0.40 0.70; 0.20 0.50 0.60; 0.15 0.45 0.80;
-                 0.25 0.35 0.65]
+    responses = [
+        0.10 0.40 0.70;
+        0.20 0.50 0.60;
+        0.15 0.45 0.80;
+        0.25 0.35 0.65
+    ]
     problem = RandomizedTukeyProblem(responses; treatments=["A", "B", "C"])
     rule = FixedTrials(300)    # 4 full chunks of 64 and one of 44
 
     # counts of the whole run, in one go
     whole = init(problem, rule; rng=Xoshiro(1))
     solve!(whole)
-    counts = [ p.exceeding for p in pvalues(whole) ]
+    counts = [p.exceeding for p in pvalues(whole)]
 
     @testset "nothing is done at first" begin
         run = init(problem, rule; rng=Xoshiro(1))
@@ -142,7 +156,7 @@ end
             for n in pieces
                 step!(run, n)
             end
-            @test [ p.exceeding for p in pvalues(run) ] == counts
+            @test [p.exceeding for p in pvalues(run)] == counts
         end
     end
 
@@ -164,7 +178,7 @@ end
         @test all(p -> p.trials == 300, ps)
 
         results = solve(problem, rule; rng=Xoshiro(1))
-        @test [ pvalue(p) for p in ps ] == [ r.pvalue for r in results ]
+        @test [pvalue(p) for p in ps] == [r.pvalue for r in results]
 
         # part way through, they carry the trials so far
         run = init(problem, rule; rng=Xoshiro(1))
@@ -210,8 +224,7 @@ end
     # here (two 100 x 200 matrices of 8-byte numbers, over 64).
     @testset "a trial allocates no matrix" begin
         problem = RandomizedTukeyProblem(rand(Xoshiro(97), 200, 100))
-        allocated(n) = @allocated solve(problem, FixedTrials(n);
-                                        rng=Xoshiro(1))
+        allocated(n) = @allocated solve(problem, FixedTrials(n); rng=Xoshiro(1))
         allocated(64)
 
         per_trial = (allocated(1280) - allocated(640)) / 640
@@ -256,10 +269,16 @@ end
     # The responses are kept as 64-bit floats, whatever they arrive as.
     @testset "integer responses" begin
         responses = rand(Xoshiro(99), 0:9, 12, 4)
-        asis = solve(RandomizedTukeyProblem(responses), FixedTrials(500);
-                     rng=Xoshiro(4))
-        floats = solve(RandomizedTukeyProblem(Float64.(responses)),
-                       FixedTrials(500); rng=Xoshiro(4))
+        asis = solve(
+            RandomizedTukeyProblem(responses),
+            FixedTrials(500);
+            rng=Xoshiro(4),
+        )
+        floats = solve(
+            RandomizedTukeyProblem(Float64.(responses)),
+            FixedTrials(500);
+            rng=Xoshiro(4),
+        )
 
         @test asis == floats
     end
