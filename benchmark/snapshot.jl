@@ -17,19 +17,19 @@ function main()
 
         Random.seed!(42)
         for r in solve(problem, FixedTrials(5000))
-            println(name, " ", r.treatment1, " ", r.treatment2, " ",
-                    repr(r.mean1), " ", repr(r.mean2), " ", repr(r.pvalue))
+            numbers = join(repr.((r.mean1, r.mean2, r.pvalue)), " ")
+            println("$name $(r.treatment1) $(r.treatment2) $numbers")
         end
     end
 
     for (nblocks, ntreatments) in ((100, 8), (50, 20))
+        name = "$(nblocks)x$(ntreatments)"
         responses = rand(Xoshiro(7), nblocks, ntreatments)
         problem = RandomizedTukeyProblem(responses)
 
         Random.seed!(42)
         for r in solve(problem, FixedTrials(2000))
-            println(nblocks, "x", ntreatments, " ", r.treatment1, " ",
-                    r.treatment2, " ", repr(r.pvalue))
+            println("$name $(r.treatment1) $(r.treatment2) $(r.pvalue)")
         end
     end
 end

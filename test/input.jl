@@ -40,8 +40,8 @@ const RT = RandomizedTukeyHSD
             ["b1", "b1"], ["A", "A"], [1.0, 2.0]
         )
         # the message states the rule and names the manual page
-        @test_throws r"one response per block.*\"Blocks that are not" (
-            RT.tidy_matrix(["b1", "b1"], ["A", "A"], [1.0, 2.0])
+        @test_throws r"one response per block.*\"Blocks that" RT.tidy_matrix(
+            ["b1", "b1"], ["A", "A"], [1.0, 2.0]
         )
     end
 

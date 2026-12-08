@@ -32,8 +32,8 @@ end
 
         # names come with the data, as the Symbols the table gives
         r = tukey(Xoshiro(1), wide; trials=500)
-        @test [ (x.treatment1, x.treatment2) for x in r ] ==
-            [(:A, :B), (:A, :C), (:B, :C)]
+        compared = [ (x.treatment1, x.treatment2) for x in r ]
+        @test compared == [(:A, :B), (:A, :C), (:B, :C)]
 
         # an id column is left out with block, as a Symbol or a String
         withid = wide_table_of()
@@ -115,8 +115,8 @@ end
         tidy = tidy_table_of()
         all3 = (block=:dataset, treatment=:model, response=:accuracy)
 
-        @test_throws r"expected a matrix or a Tables.jl table" (
-            tukey(5; trials=10)
+        @test_throws r"expected a matrix or a Tables.jl table" tukey(
+            5; trials=10
         )
         @test_throws r"no column :nope for the block" tukey(
             wide; trials=10, block=:nope

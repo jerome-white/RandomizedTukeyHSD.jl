@@ -128,8 +128,8 @@ RandomizedTukeyHSD.emit(monitor::Collect, checkpoint::Checkpoint) =
             @test all(l -> l.message == "Randomized Tukey HSD", logs)
             @test [ l.kwargs[:trials] for l in logs ] == [128, 256, 300]
             @test all(l -> l.kwargs[:planned] == 300, logs)
-            @test [ l.kwargs[:progress] for l in logs ] ==
-                [128 / 300, 256 / 300, "done"]
+            progress = [ l.kwargs[:progress] for l in logs ]
+            @test progress == [128 / 300, 256 / 300, "done"]
             @test length(unique(l.id for l in logs)) == 1
             @test logs[end].kwargs[:pvalues] isa Vector{MonteCarloPValue}
         end

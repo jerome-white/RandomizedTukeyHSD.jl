@@ -8,8 +8,9 @@ using Random
 @testset "treatment means add in a fixed order" begin
     rng = Xoshiro(74)
 
-    @testset "$nblocks blocks, $ntreatments treatments" for
-            (nblocks, ntreatments) in ((3, 3), (4, 5), (11, 4), (50, 6))
+    # blocks x treatments
+    sizes = ((3, 3), (4, 5), (11, 4), (50, 6))
+    @testset "$nblocks x $ntreatments" for (nblocks, ntreatments) in sizes
         responses = rand(rng, nblocks, ntreatments)
         means = zeros(ntreatments)
 

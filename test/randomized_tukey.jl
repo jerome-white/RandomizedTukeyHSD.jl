@@ -23,8 +23,8 @@ end
 
     @testset "pairs" begin
         @test length(results) == 3
-        @test [ (r.treatment1, r.treatment2) for r in results ] ==
-            [("A", "B"), ("A", "C"), ("B", "C")]
+        compared = [ (r.treatment1, r.treatment2) for r in results ]
+        @test compared == [("A", "B"), ("A", "C"), ("B", "C")]
     end
 
     @testset "deterministic columns" begin
