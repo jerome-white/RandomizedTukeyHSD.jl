@@ -25,7 +25,7 @@ pvalue(p)                         # the p-value, exceeding / trials
 ```
 
 ```@example precision
-hdi(p)                            # (lower, upper) for the exact p-value
+hdi(p)                            # (; lower, upper) for the exact p-value
 ```
 
 ```@example precision

@@ -6,7 +6,9 @@ const RT = RandomizedTukeyHSD
     treatments = ["B", "A", "B", "A", "A", "B"]
     responses = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
 
-    (matrix, names) = RT.tidy_matrix(blocks, treatments, responses)
+    arranged = RT.tidy_matrix(blocks, treatments, responses)
+    @test keys(arranged) == (:responses, :treatments)
+    (matrix, names) = arranged
 
     # blocks and treatments in the order they first appear
     @test names == ["B", "A"]
@@ -62,8 +64,9 @@ const RT = RandomizedTukeyHSD
 end
 
 @testset "wide_matrix" begin
-    (matrix, names) =
-        RT.wide_matrix(["A", "B"], [[0.1, 0.2, 0.3], [1, missing, 3]])
+    arranged = RT.wide_matrix(["A", "B"], [[0.1, 0.2, 0.3], [1, missing, 3]])
+    @test keys(arranged) == (:responses, :treatments)
+    (matrix, names) = arranged
     @test names == ["A", "B"]
     @test matrix[:, 1] == [0.1, 0.2, 0.3]
     @test matrix[1, 2] == 1.0 && matrix[3, 2] == 3.0

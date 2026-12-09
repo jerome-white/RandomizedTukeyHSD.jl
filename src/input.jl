@@ -6,9 +6,10 @@ matrix of `Float64`. The three vectors have the same length: row `i` says
 that treatment `treatments[i]` had response `responses[i]` in block
 `blocks[i]`.
 
-Returns the matrix and the treatment names, one per column. Blocks and
-treatments are in the order they first appear. A pair that has no row, and
-a `missing` response, become `NaN`, which the test rejects.
+Returns a named tuple `(; responses, treatments)`: the matrix and the
+treatment names, one per column. Blocks and treatments are in the order
+they first appear. A pair that has no row, and a `missing` response, become
+`NaN`, which the test rejects.
 
 Throws a `DimensionMismatch` if the vectors differ in length and an
 `ArgumentError` if a block and treatment pair appears more than once.
@@ -72,7 +73,7 @@ function tidy_matrix(blocks, treatments, responses)
         end
     end
 
-    return matrix, names
+    return (responses=matrix, treatments=names)
 end
 
 """
@@ -83,9 +84,10 @@ blocks x treatments matrix of `Float64`, one row per row of the table.
 `names` are the treatment names and `columns` the columns, in the same
 order. A `missing` response becomes `NaN`, which the test rejects.
 
-Returns the matrix and the names. Throws a `DimensionMismatch` if the
-columns differ in length or `names` and `columns` in number, and an
-`ArgumentError` if a column is not numeric.
+Returns a named tuple `(; responses, treatments)`: the matrix and the
+names. Throws a `DimensionMismatch` if the columns differ in length or
+`names` and `columns` in number, and an `ArgumentError` if a column is not
+numeric.
 """
 function wide_matrix(names, columns)
     if length(names) != length(columns)
@@ -115,13 +117,13 @@ function wide_matrix(names, columns)
         end
     end
 
-    return (matrix, collect(names))
+    return (responses=matrix, treatments=collect(names))
 end
 
 # Arrange a table into a blocks x treatments matrix and the treatment
-# names. `block`, `treatment` and `response` are column names or `nothing`;
-# the docstring of `RandomizedTukeyProblem` says what each combination
-# means.
+# names, returned as by `tidy_matrix` and `wide_matrix`. `block`,
+# `treatment` and `response` are column names or `nothing`; the docstring
+# of `RandomizedTukeyProblem` says what each combination means.
 function _table_responses(table, block, treatment, response)
     if table isa AbstractMatrix
         msg =

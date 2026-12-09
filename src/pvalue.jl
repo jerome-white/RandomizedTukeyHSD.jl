@@ -69,8 +69,8 @@ StatsAPI.pvalue(p::MonteCarloPValue) = float(p)
 """
     hdi(p::MonteCarloPValue; level=0.95, prior=(1, 1))
 
-Interval for the exact permutation p-value that `p` estimates, as a tuple
-`(lower, upper)`: the highest density interval of its posterior
+Interval for the exact permutation p-value that `p` estimates, as a named
+tuple `(; lower, upper)`: the highest density interval of its posterior
 distribution, which is the shortest interval holding probability `level`.
 Read it as "given these trials and the prior, the exact p-value is in the
 interval with probability `level`".
@@ -94,8 +94,9 @@ not two positive numbers.
 # Example
 
 ```julia
-hdi(MonteCarloPValue(490, 10_000))               # about (0.0449, 0.0533)
-hdi(MonteCarloPValue(0, 1_000))                  # about (0, 0.003)
+hdi(MonteCarloPValue(490, 10_000))   # about (lower=0.0449, upper=0.0533)
+hdi(MonteCarloPValue(0, 1_000))      # about (lower=0.0, upper=0.003)
+hdi(MonteCarloPValue(0, 1_000)).upper
 hdi(MonteCarloPValue(490, 10_000); level=0.9)
 hdi(MonteCarloPValue(490, 10_000); prior=(0.5, 0.5))
 ```
@@ -104,7 +105,7 @@ function hdi(p::MonteCarloPValue; level::Real=0.95, prior=(1, 1))
     if !(0 < level < 1)
         throw(ArgumentError("level must be between 0 and 1, got $level"))
     end
-    (a, b) = _posterior(p, prior)
+    (; a, b) = _posterior(p, prior)
 
     return _hdi(a, b, level)
 end
@@ -131,7 +132,7 @@ function probability_below(p::MonteCarloPValue, alpha::Real; prior=(1, 1))
     if !(0 <= alpha <= 1)
         throw(ArgumentError("alpha must be between 0 and 1, got $alpha"))
     end
-    (a, b) = _posterior(p, prior)
+    (; a, b) = _posterior(p, prior)
 
     return _below(a, b, alpha)
 end
@@ -146,12 +147,13 @@ function _check_prior(prior)
     return nothing
 end
 
-# The Beta parameters of the posterior after `p`, from a Beta prior.
+# The Beta parameters `(; a, b)` of the posterior after `p`, from a Beta
+# prior.
 function _posterior(p, prior)
     _check_prior(prior)
     (a, b) = prior
 
-    return (a + p.exceeding, b + p.trials - p.exceeding)
+    return (a=a + p.exceeding, b=b + p.trials - p.exceeding)
 end
 
 # Everything below works on the Beta(a, b) posterior alone, so that it can be
@@ -167,11 +169,12 @@ function _quantile(a, b, probability)
     return first(beta_inc_inv(a, b, probability))
 end
 
-# Highest density interval of probability `level`. A density that is highest
-# at 0 (a <= 1) or at 1 (b <= 1) is monotone, so the interval is one-sided.
-# Otherwise it has a single mode and the interval is the one of least width,
-# found by searching for the lower tail probability that minimises it. (A
-# and b cannot both be at most 1 for a posterior after at least one trial.)
+# Highest density interval `(; lower, upper)` of probability `level`. A
+# density that is highest at 0 (a <= 1) or at 1 (b <= 1) is monotone, so the
+# interval is one-sided. Otherwise it has a single mode and the interval is
+# the one of least width, found by searching for the lower tail probability
+# that minimises it. (A and b cannot both be at most 1 for a posterior after
+# at least one trial.)
 function _hdi(a, b, level)
     qntl(prob) = _quantile(a, b, prob)
 
@@ -190,7 +193,7 @@ function _hdi(a, b, level)
         end
     end
 
-    return (lower, upper)
+    return (; lower, upper)
 end
 
 # Golden-section search for the minimiser of a function that decreases and

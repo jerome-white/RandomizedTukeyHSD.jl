@@ -91,7 +91,7 @@ function RandomizedTukeyProblem(
     treatment=nothing,
     response=nothing,
 )
-    (responses, treatments) =
+    (; responses, treatments) =
         _table_responses(table, block, treatment, response)
 
     return RandomizedTukeyProblem(responses; treatments=treatments)

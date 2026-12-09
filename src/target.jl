@@ -147,7 +147,7 @@ function _width(target, trials, p)
     (a, b) = target.prior
     a += trials * p
     b += trials * (1 - p)
-    (lower, upper) = _hdi(a, b, target.level)
+    (; lower, upper) = _hdi(a, b, target.level)
 
     return upper - lower
 end
