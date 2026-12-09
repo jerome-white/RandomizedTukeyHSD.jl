@@ -20,4 +20,4 @@ Two more words are used on [Blocks that are not independent](@ref).
 *Pseudoreplication* is treating observations that are not independent as if
 they were (Hurlbert, 1984). A *cluster* is a group of blocks sampled together,
 whose responses are correlated within a treatment, such as several questions
-about one passage.
+about one passage; it is given with the `clusters` or `cluster` keyword.

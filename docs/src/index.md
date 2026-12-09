@@ -66,11 +66,13 @@ says how, and `solve(problem, rule)` is `solve!(init(problem, rule))`. The
 verbs `init`, `solve`, `solve!` and `step!` are re-exported (see the
 [API reference](@ref)), and they are the same functions, so there is no clash with another package that uses them.
 
-- [`RandomizedTukeyProblem`](@ref)`(responses; treatments)`: the data.
-  `responses` has blocks in rows and treatments in columns, at least two
-  columns and no `NaN` (see [Missing responses](@ref)). `treatments` is one
-  name per column and defaults to the column numbers. A problem is checked
-  when it is built, so an invalid one cannot exist.
+- [`RandomizedTukeyProblem`](@ref)`(responses; treatments, clusters)`: the
+  data. `responses` has blocks in rows and treatments in columns, at least
+  two columns and no `NaN` (see [Missing responses](@ref)). `treatments` is
+  one name per column and defaults to the column numbers. `clusters`, if
+  given, labels the cluster of each block, for blocks sampled together (see
+  [Blocks that are not independent](@ref)). A problem is checked when it is
+  built, so an invalid one cannot exist.
 - [`FixedTrials`](@ref)`(trials)`: the rule, the number of trials (called `B`
   in the literature and in earlier versions of this package).
 - `rng`: optional keyword of `solve` and `init`, a random number generator

@@ -31,12 +31,52 @@ assigned, and not of correlation in the data alone.
 
 ## What the library does
 
+### Repeated responses
+
 A tidy table with more than one row for a block and treatment is rejected,
 with an error that names the pair. The library does not combine the rows for
 you: how to summarize repeated responses is part of your analysis, as with
-[Missing responses](@ref). The library cannot detect the other cases, because
-they are facts about how the data were collected: repeats that were given
-their own block ids, and clusters.
+[Missing responses](@ref). Repeats that were given their own block ids
+cannot be detected, because that is a fact about how the data were
+collected.
+
+### Clusters
+
+Give the cluster of each block, and every block of a cluster gets the same
+arrangement of the treatments in a trial, while different clusters are
+arranged independently. With a matrix, `clusters` is one label per row;
+with a table, `cluster` names a column (see [Passing a table](@ref)).
+
+```@example clusters
+using Random, RandomizedTukeyHSD
+
+responses = [0.10 0.40 0.70
+             0.20 0.50 0.60
+             0.15 0.45 0.80
+             0.25 0.35 0.65]
+
+# blocks 1 and 2 were sampled together, and so were 3 and 4
+problem = RandomizedTukeyProblem(responses; treatments=["A", "B", "C"],
+                                 clusters=["x", "x", "y", "y"])
+solve(problem, FixedTrials(10_000); rng=Xoshiro(1))
+```
+
+The treatment means are still those of the blocks, up to rounding; only the
+p-values change. The labels say only which blocks go together, so any
+values do, and every block in its own cluster gives the test without
+clusters.
+
+- **Few clusters.** With `m` treatments and `C` clusters, no exact p-value
+  is below `(m!)^(1 - C)`. Relabeling the treatments in the same way in
+  every cluster leaves the range unchanged, so at least `m!` of the
+  `(m!)^C` arrangements reach the observed range. With 3 treatments in 2
+  clusters, as above, that is `1/6`; in 4 clusters, `1/216`. More trials do
+  not lower it; only more clusters do.
+- **Clusters within clusters.** Label each block with its outermost
+  cluster, such as the school of a class of pupils. Everything inside it
+  then gets the same arrangement.
+- **Crossed clusters**, where blocks are grouped by two factors and neither
+  is inside the other, are not supported.
 
 ## Where to read more
 
