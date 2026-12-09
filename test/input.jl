@@ -7,7 +7,8 @@ const RT = RandomizedTukeyHSD
     responses = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
 
     arranged = RT.tidy_matrix(blocks, treatments, responses)
-    @test keys(arranged) == (:responses, :treatments)
+    @test keys(arranged) == (:responses, :treatments, :clusters)
+    @test arranged.clusters === nothing
     (matrix, names) = arranged
 
     # blocks and treatments in the order they first appear

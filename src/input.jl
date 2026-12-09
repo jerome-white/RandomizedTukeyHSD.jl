@@ -1,25 +1,34 @@
 """
-    tidy_matrix(blocks, treatments, responses)
+    tidy_matrix(blocks, treatments, responses, clusters=nothing)
 
 Arrange tidy rows, one per block and treatment, into a blocks x treatments
 matrix of `Float64`. The three vectors have the same length: row `i` says
 that treatment `treatments[i]` had response `responses[i]` in block
 `blocks[i]`.
 
-Returns a named tuple `(; responses, treatments)`: the matrix and the
-treatment names, one per column. Blocks and treatments are in the order
-they first appear. A pair that has no row, and a `missing` response, become
-`NaN`, which the test rejects.
+`clusters`, if given, has the same length and labels the cluster of each
+row's block.
 
-Throws a `DimensionMismatch` if the vectors differ in length and an
-`ArgumentError` if a block and treatment pair appears more than once.
+Returns a named tuple `(; responses, treatments, clusters)`: the matrix,
+the treatment names, one per column, and the cluster label of each block,
+one per row (`nothing` without `clusters`). Blocks and treatments are in
+the order they first appear. A pair that has no row, and a `missing`
+response, become `NaN`, which the test rejects.
+
+Throws a `DimensionMismatch` if the vectors differ in length, and an
+`ArgumentError` if a block and treatment pair appears more than once or the
+rows of a block have different cluster labels.
 """
-function tidy_matrix(blocks, treatments, responses)
+function tidy_matrix(blocks, treatments, responses, clusters=nothing)
     nrows = length(responses)
     if length(blocks) != nrows || length(treatments) != nrows
         msg =
             "$(length(blocks)) blocks, $(length(treatments)) treatments " *
             "and $nrows responses"
+        throw(DimensionMismatch(msg))
+    end
+    if clusters !== nothing && length(clusters) != nrows
+        msg = "$(length(clusters)) cluster labels for $nrows responses"
         throw(DimensionMismatch(msg))
     end
 
@@ -73,7 +82,25 @@ function tidy_matrix(blocks, treatments, responses)
         end
     end
 
-    return (responses=matrix, treatments=names)
+    labels = nothing
+    if clusters !== nothing
+        labels = Vector{eltype(clusters)}(undef, nblocks)
+        labelled = falses(nblocks)
+        for i in eachindex(clusters)
+            row = rows[i]
+            if !labelled[row]
+                labels[row] = clusters[i]
+                labelled[row] = true
+            elseif !isequal(labels[row], clusters[i])
+                msg =
+                    "block $(repr(blocks[i])) is in two clusters, " *
+                    "$(repr(labels[row])) and $(repr(clusters[i]))"
+                throw(ArgumentError(msg))
+            end
+        end
+    end
+
+    return (responses=matrix, treatments=names, clusters=labels)
 end
 
 """
@@ -120,11 +147,11 @@ function wide_matrix(names, columns)
     return (responses=matrix, treatments=collect(names))
 end
 
-# Arrange a table into a blocks x treatments matrix and the treatment
-# names, returned as by `tidy_matrix` and `wide_matrix`. `block`,
-# `treatment` and `response` are column names or `nothing`; the docstring
-# of `RandomizedTukeyProblem` says what each combination means.
-function _table_responses(table, block, treatment, response)
+# Arrange a table into a blocks x treatments matrix, the treatment names
+# and the cluster of each block, returned as by `tidy_matrix`. `block`,
+# `treatment`, `response` and `cluster` are column names or `nothing`; the
+# docstring of `RandomizedTukeyProblem` says what each combination means.
+function _table_responses(table, block, treatment, response, cluster)
     if table isa AbstractMatrix
         msg =
             "a matrix must have real elements, got $(eltype(table)); " *
@@ -139,7 +166,8 @@ function _table_responses(table, block, treatment, response)
 
     columns = Tables.columns(table)
     available = collect(Tables.columnnames(columns))
-    roles = (block=block, treatment=treatment, response=response)
+    roles =
+        (block=block, treatment=treatment, response=response, cluster=cluster)
 
     asked = Dict{Symbol, Symbol}()
     for (role, name) in pairs(roles)
@@ -155,40 +183,64 @@ function _table_responses(table, block, treatment, response)
     end
 
     if treatment === nothing && response === nothing
-        return _wide_table(columns, available, get(asked, :block, nothing))
+        return _wide_table(
+            columns,
+            available,
+            get(asked, :block, nothing),
+            get(asked, :cluster, nothing),
+        )
     end
 
-    if length(asked) != 3
+    roles_asked = length(asked) - haskey(asked, :cluster)
+    if roles_asked != 3
         msg =
             "for a tidy table give block, treatment and response; " *
             "for a wide one give none of them (or only block)"
         throw(ArgumentError(msg))
     end
 
-    if length(unique(values(asked))) != 3
+    if length(unique(values(asked))) != length(asked)
         msg =
-            "block, treatment and response must be different columns, " *
-            "got $(join(repr.(values(asked)), ", "))"
+            "block, treatment, response and cluster must be different " *
+            "columns, got $(join(repr.(values(asked)), ", "))"
         throw(ArgumentError(msg))
+    end
+
+    clusters = nothing
+    if haskey(asked, :cluster)
+        clusters = Tables.getcolumn(columns, asked[:cluster])
     end
 
     return tidy_matrix(
         Tables.getcolumn(columns, asked[:block]),
         Tables.getcolumn(columns, asked[:treatment]),
         Tables.getcolumn(columns, asked[:response]),
+        clusters,
     )
 end
 
-# Every column but `skipped` is a treatment.
-function _wide_table(columns, available, skipped)
+# Every column but `block` and `cluster` is a treatment; either may be
+# `nothing`.
+function _wide_table(columns, available, block, cluster)
+    if block !== nothing && block == cluster
+        msg = "block and cluster must be different columns, got $(repr(block))"
+        throw(ArgumentError(msg))
+    end
+
     treatments = Symbol[]
     for name in available
-        if name != skipped
+        if name != block && name != cluster
             push!(treatments, name)
         end
     end
 
     data = [Tables.getcolumn(columns, name) for name in treatments]
+    (; responses, treatments) = wide_matrix(treatments, data)
 
-    return wide_matrix(treatments, data)
+    clusters = nothing
+    if cluster !== nothing
+        clusters = collect(Tables.getcolumn(columns, cluster))
+    end
+
+    return (; responses, treatments, clusters)
 end

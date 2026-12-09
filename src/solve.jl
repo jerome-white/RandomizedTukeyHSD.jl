@@ -4,8 +4,9 @@ import CommonSolve
     FixedTrials(trials)
 
 The rule that runs exactly `trials` trials. In each trial the responses are
-shuffled across treatments within every block, and the largest minus the
-smallest treatment mean is recorded.
+shuffled across treatments within every block, or with clusters, in the same
+way within every block of a cluster, and the largest minus the smallest
+treatment mean is recorded.
 
 Throws an `ArgumentError` if `trials` is not positive.
 """
@@ -22,8 +23,8 @@ struct FixedTrials
 end
 
 # The scratch space of one task: the matrix it shuffles (treatments x
-# blocks), the treatment means of a trial, the ranges of up to a chunk of
-# trials, and the task's counts for every pair of treatments.
+# blocks, or x clusters), the treatment means of a trial, the ranges of up
+# to a chunk of trials, and the task's counts for every pair of treatments.
 struct _Workspace
     data::Matrix{Float64}
     means::Vector{Float64}
@@ -63,7 +64,8 @@ mutable struct RandomizedTukeyRun{
     base::UInt64
     monitor::M
     interval::Int
-    transposed::Matrix{Float64}
+    shuffled::Matrix{Float64}
+    nblocks::Int
     workspaces::Vector{_Workspace}
     pairs::Vector{Tuple{Int, Int}}
     means::Vector{Float64}
@@ -132,9 +134,27 @@ function _init(
     end
 
     # blocks in columns, so that a trial shuffles and adds along memory
-    transposed = Matrix{Float64}(transpose(problem.responses))
-    means = Vector{Float64}(undef, size(transposed, 1))
-    means = _row_means!(means, transposed)
+    shuffled = Matrix{Float64}(transpose(problem.responses))
+    nblocks = size(shuffled, 2)
+
+    # Giving every block of a cluster the same arrangement is the same as
+    # shuffling the sum of its blocks (#121, #130): one column per cluster,
+    # in the order the clusters first appear, adding its blocks in order.
+    if problem.clusters !== nothing
+        index = Dict{eltype(problem.clusters), Int}()
+        for label in problem.clusters
+            get!(index, label, length(index) + 1)
+        end
+
+        summed = zeros(size(shuffled, 1), length(index))
+        for (b, label) in enumerate(problem.clusters)
+            summed[:, index[label]] .+= view(shuffled, :, b)
+        end
+        shuffled = summed
+    end
+
+    means = Vector{Float64}(undef, size(shuffled, 1))
+    means = _row_means!(means, shuffled, nblocks)
     pairs = _pairs(length(means))
 
     observed = Vector{Float64}(undef, length(pairs))
@@ -145,7 +165,7 @@ function _init(
     # one for every task `step!` can start at a time
     workspaces = map(1:nthreads()) do _
         _Workspace(
-            similar(transposed),
+            similar(shuffled),
             Vector{Float64}(undef, length(means)),
             Vector{Float64}(undef, chunk),
             Vector{Int}(undef, length(pairs)),
@@ -163,7 +183,8 @@ function _init(
         base,
         monitor,
         cld(every, chunk),
-        transposed,
+        shuffled,
+        nblocks,
         workspaces,
         pairs,
         means,
@@ -232,7 +253,8 @@ function _count_pieces!(workspace, run, next, piece, to)
             ranges,
             workspace.data,
             workspace.means,
-            run.transposed,
+            run.shuffled,
+            run.nblocks,
             run.base,
             first,
         )
