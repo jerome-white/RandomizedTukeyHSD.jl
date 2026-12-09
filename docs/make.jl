@@ -1,8 +1,12 @@
 using Documenter
 using RandomizedTukeyHSD
 
-DocMeta.setdocmeta!(RandomizedTukeyHSD, :DocTestSetup,
-                    :(using Random, RandomizedTukeyHSD); recursive=true)
+DocMeta.setdocmeta!(
+    RandomizedTukeyHSD,
+    :DocTestSetup,
+    :(using Random, RandomizedTukeyHSD);
+    recursive=true,
+)
 
 makedocs(;
     sitename="RandomizedTukeyHSD.jl",

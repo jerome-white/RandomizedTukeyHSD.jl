@@ -14,8 +14,8 @@ using Printf
 using Random
 using RandomizedTukeyHSD
 
-const SIZES = ((20, 3), (50, 5), (50, 20), (100, 20), (50, 100), (100, 100),
-               (700, 50))
+const SIZES =
+    ((20, 3), (50, 5), (50, 20), (100, 20), (50, 100), (100, 100), (700, 50))
 
 # Microseconds per repetition of `f(n)`, which repeats a part `n` times.
 function per_repetition(f, n)
@@ -77,8 +77,10 @@ function main()
     println("- Threads: ", Threads.nthreads())
     println("- Load average: ", join(round.(Sys.loadavg(); digits=2), " "))
     println()
-    println("| blocks | treatments | seed | copy | shuffle | means | ",
-            "range | solve |")
+    println(
+        "| blocks | treatments | seed | copy | shuffle | means | ",
+        "range | solve |",
+    )
     println("|--:|--:|--:|--:|--:|--:|--:|--:|")
 
     seed = per_repetition(seeding, 20_000)
@@ -93,15 +95,17 @@ function main()
         data = copy(observed)
         means = zeros(ntreatments)
 
-        @printf("| %d | %d | %.2f | %.2f | %.2f | %.2f | %.3f | %.2f |\n",
-                nblocks,
-                ntreatments,
-                seed,
-                per_repetition(n -> copying(data, observed, n), 2_000),
-                per_repetition(n -> shuffling(data, n), 2_000),
-                per_repetition(n -> averaging(means, data, n), 2_000),
-                per_repetition(n -> ranging(means, n), 100_000),
-                per_repetition(n -> solving(problem, n), 5_000))
+        @printf(
+            "| %d | %d | %.2f | %.2f | %.2f | %.2f | %.3f | %.2f |\n",
+            nblocks,
+            ntreatments,
+            seed,
+            per_repetition(n -> copying(data, observed, n), 2_000),
+            per_repetition(n -> shuffling(data, n), 2_000),
+            per_repetition(n -> averaging(means, data, n), 2_000),
+            per_repetition(n -> ranging(means, n), 100_000),
+            per_repetition(n -> solving(problem, n), 5_000)
+        )
     end
 end
 

@@ -17,10 +17,12 @@ rng = length(ARGS) > 2 ? Xoshiro(parse(Int, ARGS[3])) : Random.default_rng()
 
 df = CSV.read(path, DataFrame)
 
-problem = RandomizedTukeyProblem(df;
-                                 block=:block,
-                                 treatment=:treatment,
-                                 response=:response)
+problem = RandomizedTukeyProblem(
+    df;
+    block=:block,
+    treatment=:treatment,
+    response=:response,
+)
 results = solve(problem, FixedTrials(trials); rng=rng)
 
 CSV.write(stdout, results)

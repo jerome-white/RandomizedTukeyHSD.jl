@@ -16,8 +16,9 @@ Throws a `DimensionMismatch` if the vectors differ in length and an
 function tidy_matrix(blocks, treatments, responses)
     nrows = length(responses)
     if length(blocks) != nrows || length(treatments) != nrows
-        msg = "$(length(blocks)) blocks, $(length(treatments)) treatments " *
-              "and $nrows responses"
+        msg =
+            "$(length(blocks)) blocks, $(length(treatments)) treatments " *
+            "and $nrows responses"
         throw(DimensionMismatch(msg))
     end
 
@@ -57,10 +58,11 @@ function tidy_matrix(blocks, treatments, responses)
         row, col = rows[i], cols[i]
 
         if seen[row, col]
-            msg = "more than one response for block $(repr(blocks[i])) " *
-                  "and treatment $(repr(treatments[i])); the test takes one " *
-                  "response per block and treatment (see \"Blocks that " *
-                  "are not independent\" in the manual)"
+            msg =
+                "more than one response for block $(repr(blocks[i])) " *
+                "and treatment $(repr(treatments[i])); the test takes one " *
+                "response per block and treatment (see \"Blocks that " *
+                "are not independent\" in the manual)"
             throw(ArgumentError(msg))
         end
 
@@ -96,8 +98,9 @@ function wide_matrix(names, columns)
 
     for (j, column) in enumerate(columns)
         if length(column) != nrows
-            msg = "column $(repr(names[j])) has $(length(column)) rows, " *
-                  "not $nrows"
+            msg =
+                "column $(repr(names[j])) has $(length(column)) rows, " *
+                "not $nrows"
             throw(DimensionMismatch(msg))
         end
 
@@ -121,8 +124,9 @@ end
 # means.
 function _table_responses(table, block, treatment, response)
     if table isa AbstractMatrix
-        msg = "a matrix must have real elements, got $(eltype(table)); " *
-              "use NaN for a missing response"
+        msg =
+            "a matrix must have real elements, got $(eltype(table)); " *
+            "use NaN for a missing response"
         throw(ArgumentError(msg))
     end
 
@@ -135,13 +139,14 @@ function _table_responses(table, block, treatment, response)
     available = collect(Tables.columnnames(columns))
     roles = (block=block, treatment=treatment, response=response)
 
-    asked = Dict{Symbol,Symbol}()
+    asked = Dict{Symbol, Symbol}()
     for (role, name) in pairs(roles)
         if name !== nothing
             asked[role] = Symbol(name)
             if !(asked[role] in available)
-                msg = "no column $(repr(asked[role])) for the $role; " *
-                      "columns are $(join(repr.(available), ", "))"
+                msg =
+                    "no column $(repr(asked[role])) for the $role; " *
+                    "columns are $(join(repr.(available), ", "))"
                 throw(ArgumentError(msg))
             end
         end
@@ -152,14 +157,16 @@ function _table_responses(table, block, treatment, response)
     end
 
     if length(asked) != 3
-        msg = "for a tidy table give block, treatment and response; " *
-              "for a wide one give none of them (or only block)"
+        msg =
+            "for a tidy table give block, treatment and response; " *
+            "for a wide one give none of them (or only block)"
         throw(ArgumentError(msg))
     end
 
     if length(unique(values(asked))) != 3
-        msg = "block, treatment and response must be different columns, " *
-              "got $(join(repr.(values(asked)), ", "))"
+        msg =
+            "block, treatment and response must be different columns, " *
+            "got $(join(repr.(values(asked)), ", "))"
         throw(ArgumentError(msg))
     end
 
@@ -179,7 +186,7 @@ function _wide_table(columns, available, skipped)
         end
     end
 
-    data = [ Tables.getcolumn(columns, name) for name in treatments ]
+    data = [Tables.getcolumn(columns, name) for name in treatments]
 
     return wide_matrix(treatments, data)
 end

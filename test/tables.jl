@@ -11,10 +11,10 @@ using Tables
     @test Tables.rowaccess(results)
     @test Tables.schema(results).names == fields
     @test Tables.schema(results).types ==
-        (String, String, Float64, Float64, Float64, Float64)
+          (String, String, Float64, Float64, Float64, Float64)
 
     columns = Tables.columntable(results)
     @test keys(columns) == fields
     @test columns.treatment1 == ["A", "A", "B"]
-    @test columns.pvalue == [ r.pvalue for r in results ]
+    @test columns.pvalue == [r.pvalue for r in results]
 end

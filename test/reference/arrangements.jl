@@ -22,8 +22,10 @@ function main(path, output)
         for choice in Iterators.product(ntuple(_ -> arrangements, nblocks)...)
             count += 1
             for t in 1:nblocks
-                row = [ @sprintf("%f", responses[t, choice[t][s]])
-                        for s in 1:ntreatments ]
+                row = [
+                    @sprintf("%f", responses[t, choice[t][s]]) for
+                    s in 1:ntreatments
+                ]
                 println(io, count, " ", join(row, " "), " ")
             end
         end

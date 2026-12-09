@@ -18,7 +18,9 @@ const RT = RandomizedTukeyHSD
 
     @testset "a pair with no row, and missing, become NaN" begin
         (matrix, names) = RT.tidy_matrix(
-            ["b1", "b1", "b2"], ["A", "B", "A"], [1.0, missing, 3.0]
+            ["b1", "b1", "b2"],
+            ["A", "B", "A"],
+            [1.0, missing, 3.0],
         )
         @test names == ["A", "B"]
         @test matrix[1, 1] == 1.0 && matrix[2, 1] == 3.0
@@ -26,37 +28,42 @@ const RT = RandomizedTukeyHSD
     end
 
     @testset "numbers as treatment names, integer responses" begin
-        (matrix, names) = RT.tidy_matrix([1, 1, 2, 2], [10, 20, 10, 20],
-                                           [1, 2, 3, 4])
+        (matrix, names) =
+            RT.tidy_matrix([1, 1, 2, 2], [10, 20, 10, 20], [1, 2, 3, 4])
         @test names == [10, 20]
         @test matrix == [1.0 2.0; 3.0 4.0]
         @test eltype(matrix) == Float64
     end
 
     @testset "errors" begin
-        @test_throws DimensionMismatch RT.tidy_matrix(["b1"], ["A", "B"],
-                                                        [1.0, 2.0])
+        @test_throws DimensionMismatch RT.tidy_matrix(
+            ["b1"],
+            ["A", "B"],
+            [1.0, 2.0],
+        )
         @test_throws r"block \"b1\" and treatment \"A\"" RT.tidy_matrix(
-            ["b1", "b1"], ["A", "A"], [1.0, 2.0]
+            ["b1", "b1"],
+            ["A", "A"],
+            [1.0, 2.0],
         )
         # the message states the rule and names the manual page
-        @test_throws r"one response per block.*\"Blocks that are not" (
-            RT.tidy_matrix(["b1", "b1"], ["A", "A"], [1.0, 2.0])
+        @test_throws r"one response per block.*\"Blocks that" RT.tidy_matrix(
+            ["b1", "b1"],
+            ["A", "A"],
+            [1.0, 2.0],
         )
     end
 
     @testset "a matrix built from tidy rows is what the test takes" begin
         (responses, treatments) = read_responses(joinpath(DATA, "tiny.csv"))
-        r = tukey(Xoshiro(1), responses; trials=100,
-                  treatments=treatments)
-        @test [ x.treatment1 for x in r ] == ["A", "A", "B"]
+        r = tukey(Xoshiro(1), responses; trials=100, treatments=treatments)
+        @test [x.treatment1 for x in r] == ["A", "A", "B"]
     end
 end
 
 @testset "wide_matrix" begin
-    (matrix, names) = RT.wide_matrix(
-        ["A", "B"], [[0.1, 0.2, 0.3], [1, missing, 3]]
-    )
+    (matrix, names) =
+        RT.wide_matrix(["A", "B"], [[0.1, 0.2, 0.3], [1, missing, 3]])
     @test names == ["A", "B"]
     @test matrix[:, 1] == [0.1, 0.2, 0.3]
     @test matrix[1, 2] == 1.0 && matrix[3, 2] == 3.0
@@ -64,9 +71,11 @@ end
 
     @test_throws DimensionMismatch RT.wide_matrix(["A"], [[1.0], [2.0]])
     @test_throws DimensionMismatch RT.wide_matrix(
-        ["A", "B"], [[1.0, 2.0], [1.0]]
+        ["A", "B"],
+        [[1.0, 2.0], [1.0]],
     )
     @test_throws r"column \"B\" is not numeric" RT.wide_matrix(
-        ["A", "B"], [[1.0, 2.0], ["x", "y"]]
+        ["A", "B"],
+        [[1.0, 2.0], ["x", "y"]],
     )
 end

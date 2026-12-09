@@ -51,7 +51,10 @@ the trials do not depend on how they are cut into chunks, which only says how
 `step!` schedules them, nor on the number of threads.
 """
 mutable struct RandomizedTukeyRun{
-    P<:RandomizedTukeyProblem, L, G<:AbstractRNG, M
+    P <: RandomizedTukeyProblem,
+    L,
+    G <: AbstractRNG,
+    M,
 }
     problem::P
     rule::L
@@ -90,11 +93,13 @@ but the last, and `solve!` runs all its trials in one go. The monitor and
 
 Throws an `ArgumentError` if `every` is not positive.
 """
-function CommonSolve.init(problem::RandomizedTukeyProblem,
-                          rule::FixedTrials;
-                          rng::AbstractRNG=Random.default_rng(),
-                          monitor=NoMonitor(),
-                          every::Union{Nothing, Integer}=nothing)
+function CommonSolve.init(
+    problem::RandomizedTukeyProblem,
+    rule::FixedTrials;
+    rng::AbstractRNG=Random.default_rng(),
+    monitor=NoMonitor(),
+    every::Union{Nothing, Integer}=nothing,
+)
     return _init(problem, rule, rng; monitor=monitor, every=every)
 end
 
@@ -111,8 +116,14 @@ end
 # `chunk` is the number of trials of a unit of `step!`, and the most a task
 # takes at a time. It only schedules the work: the results do not depend on
 # it.
-function _init(problem, rule::FixedTrials, rng, chunk=64;
-               monitor=NoMonitor(), every=nothing)
+function _init(
+    problem,
+    rule::FixedTrials,
+    rng,
+    chunk=64;
+    monitor=NoMonitor(),
+    every=nothing,
+)
     if every !== nothing && every <= 0
         throw(ArgumentError("every must be positive, got $every"))
     end
@@ -315,7 +326,7 @@ results = solve(problem, FixedTrials(10_000); rng=Xoshiro(1))
 results[2].pvalue   # A against C
 ```
 """
-function CommonSolve.solve!(run::RandomizedTukeyRun{P, FixedTrials}) where P
+function CommonSolve.solve!(run::RandomizedTukeyRun{P, FixedTrials}) where {P}
     while run.chunks < _planned(run)
         left = _planned(run) - run.chunks
         step!(run, min(run.interval, left))
@@ -343,12 +354,14 @@ function _results(run)
     treatments = run.problem.treatments
 
     results = map(enumerate(run.pairs)) do (p, (j, k))
-        (treatment1=treatments[j],
-         treatment2=treatments[k],
-         mean1=run.means[j],
-         mean2=run.means[k],
-         difference=run.means[j] - run.means[k],
-         pvalue=run.exceeding[p] / run.trials)
+        (
+            treatment1=treatments[j],
+            treatment2=treatments[k],
+            mean1=run.means[j],
+            mean2=run.means[k],
+            difference=run.means[j] - run.means[k],
+            pvalue=run.exceeding[p] / run.trials,
+        )
     end
 
     return results

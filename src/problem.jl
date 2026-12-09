@@ -49,20 +49,23 @@ problem = RandomizedTukeyProblem(table; block=:block, treatment=:treatment,
                                  response=:response)
 ```
 """
-struct RandomizedTukeyProblem{R<:AbstractMatrix{<:Real}, T<:AbstractVector}
+struct RandomizedTukeyProblem{R <: AbstractMatrix{<:Real}, T <: AbstractVector}
     responses::R
     treatments::T
 
-    function RandomizedTukeyProblem(responses::AbstractMatrix{<:Real},
-                                    treatments::AbstractVector)
+    function RandomizedTukeyProblem(
+        responses::AbstractMatrix{<:Real},
+        treatments::AbstractVector,
+    )
         ntreatments = size(responses, 2)
 
         if ntreatments <= 1
             throw(ArgumentError("need at least two treatments"))
         end
         if length(treatments) != ntreatments
-            msg = "$(length(treatments)) treatment names for " *
-                  "$ntreatments treatments"
+            msg =
+                "$(length(treatments)) treatment names for " *
+                "$ntreatments treatments"
             throw(DimensionMismatch(msg))
         end
 
@@ -71,28 +74,25 @@ struct RandomizedTukeyProblem{R<:AbstractMatrix{<:Real}, T<:AbstractVector}
             throw(ArgumentError("responses contain $nans NaN values"))
         end
 
-        return new{typeof(responses), typeof(treatments)}(
-            responses,
-            treatments,
-        )
+        return new{typeof(responses), typeof(treatments)}(responses, treatments)
     end
 end
 
-function RandomizedTukeyProblem(responses::AbstractMatrix{<:Real};
-                                treatments::AbstractVector=axes(responses, 2))
+function RandomizedTukeyProblem(
+    responses::AbstractMatrix{<:Real};
+    treatments::AbstractVector=axes(responses, 2),
+)
     return RandomizedTukeyProblem(responses, treatments)
 end
 
-function RandomizedTukeyProblem(table;
-                                block=nothing,
-                                treatment=nothing,
-                                response=nothing)
-    (responses, treatments) = _table_responses(
-        table,
-        block,
-        treatment,
-        response,
-    )
+function RandomizedTukeyProblem(
+    table;
+    block=nothing,
+    treatment=nothing,
+    response=nothing,
+)
+    (responses, treatments) =
+        _table_responses(table, block, treatment, response)
 
     return RandomizedTukeyProblem(responses; treatments=treatments)
 end
