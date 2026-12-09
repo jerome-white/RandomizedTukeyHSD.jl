@@ -68,6 +68,20 @@ end
 @testset "hdi" begin
     P = MonteCarloPValue
 
+    @testset "a named tuple of lower and upper" begin
+        interval = hdi(P(49, 1000))
+        @test keys(interval) == (:lower, :upper)
+        @test interval.lower < interval.upper
+
+        # unpacking by position still works, in the order of the names
+        (lo, hi) = interval
+        @test (lo, hi) == Tuple(interval)
+
+        # the posterior's parameters are named too
+        @test RandomizedTukeyHSD._posterior(P(49, 1000), (1, 1)) ==
+              (a=50, b=952)
+    end
+
     @testset "values" begin
         # computed independently, by a grid search over the Beta posterior
         for (k, n, lower, upper) in (
@@ -148,12 +162,15 @@ end
 
         # a prior of (a, b) is the same as a - 1 more exceeding trials and
         # b - 1 more failing ones, from a uniform prior
-        @test all(isapprox.(hdi(P(5, 100); prior=(3, 4)), hdi(P(7, 105))))
+        a = hdi(P(5, 100); prior=(3, 4))
+        b = hdi(P(7, 105))
+        @test isapprox(a.lower, b.lower) && isapprox(a.upper, b.upper)
 
         # it matters less as the trials grow
         a = hdi(P(5000, 100_000); prior=(0.5, 0.5))
         b = hdi(P(5000, 100_000))
-        @test all(isapprox.(a, b; atol=1e-5))
+        @test isapprox(a.lower, b.lower; atol=1e-5)
+        @test isapprox(a.upper, b.upper; atol=1e-5)
     end
 
     @testset "it is symmetric in successes and failures" begin

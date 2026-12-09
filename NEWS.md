@@ -8,6 +8,20 @@ repository.
 
 ## Unreleased
 
+### Breaking: `hdi` returns a named tuple (#132)
+
+`hdi(p)` returns `(lower=..., upper=...)` in place of the plain tuple
+`(lower, upper)`. The values are the same, and unpacking by position,
+`(lo, hi) = hdi(p)`, works as before. Two things that worked before do not:
+
+- Comparing the result with a plain tuple, `hdi(p) == (0.04, 0.05)`, is now
+  `false`, with no error. Compare `Tuple(hdi(p))`, or the fields.
+- Broadcasting over the result, `isapprox.(hdi(p), hdi(q))`, is now an
+  error. Use the fields, `hdi(p).lower` and `hdi(p).upper`.
+
+The functions inside the package that return several values return named
+tuples too, and `CONTRIBUTING.md` makes that a rule.
+
 ### Added: blocks that are not independent (#125)
 
 - The home page states that the test treats the blocks as independent units,

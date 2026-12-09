@@ -72,6 +72,11 @@ The formatter does not cover everything. Follow these rules by hand:
 - No module-level mutable globals.
 - A helper used once is written inline, not as a function. The one
   exception is a script's `main`, which keeps its loops out of global scope.
+- A function that returns several values returns a named tuple, with each
+  value named for what it is: `(; lower, upper)`, not `(lower, upper)`.
+  Callers unpack it by name, `(; lower, upper) = hdi(p)`, or take a field,
+  `hdi(p).upper`. A `struct` is for a value with behavior of its own, as
+  `MonteCarloPValue` has, not for grouping the results of one function.
 - Code in docstrings and in the manual follows the same layout. The
   formatter does not reach it.
 
