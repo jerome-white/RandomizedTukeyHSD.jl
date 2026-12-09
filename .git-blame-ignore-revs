@@ -1,0 +1,6 @@
+# Commits that only changed the layout of the code. GitHub's blame view
+# skips them; to do the same locally, run once:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format the code with JuliaFormatter (#131)
+af0bdf84dbc0a507c187f4ef57776655fa4cb0cc

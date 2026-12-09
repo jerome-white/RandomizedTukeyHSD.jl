@@ -38,6 +38,30 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
 
+  # Check that every Julia file git tracks is laid out as JuliaFormatter
+  # lays it out with .JuliaFormatter.toml. The formatter is pinned to one
+  # version, because a new version can lay out the same code differently;
+  # the command is the one in CONTRIBUTING.md, and the two change together.
+  # On a failure, the log shows the changes the formatter would make.
+  format:
+    name: Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: '1'
+      - name: Format with JuliaFormatter
+        run: |
+          julia -e '
+            using Pkg
+            Pkg.activate(temp=true)
+            Pkg.add(name="JuliaFormatter", version="2.14.12")
+            using JuliaFormatter
+            format(readlines(`git ls-files "*.jl"`))'
+      - name: Fail if anything changed
+        run: git diff --exit-code
+
   # Check that the lower bounds in [compat] are honest: resolve every
   # dependency of the package and of test/Project.toml to the lowest
   # version its [compat] allows, then run the tests. Only the minimum

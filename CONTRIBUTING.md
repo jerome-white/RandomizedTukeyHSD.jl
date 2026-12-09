@@ -44,17 +44,43 @@ These rules apply to every contributor, human or agent:
 
 ## Style
 
-As a formatter is not yet enforced (#60), please stick to the
-following rules manually:
+The layout of the code is set by
+[JuliaFormatter](https://github.com/domluna/JuliaFormatter.jl), configured in
+`.JuliaFormatter.toml`, and CI fails if a Julia file is not formatted. Before
+you commit, run from the root of the repository:
 
-- Lines are at most 80 columns, and code is ASCII.
+```bash
+julia -e '
+  using Pkg
+  Pkg.activate(temp=true)
+  Pkg.add(name="JuliaFormatter", version="2.14.12")
+  using JuliaFormatter
+  format(readlines(`git ls-files "*.jl"`))'
+```
+
+It formats the Julia files git tracks, so `git add` a new file first. The
+version is pinned because a new version of the formatter can lay out the
+same code differently. Raise it here and in `.github/workflows/CI.yml`
+together, in a pull request of its own that also applies the new layout.
+
+The formatter does not cover everything. Follow these rules by hand:
+
+- Lines are at most 80 columns, and code is ASCII. The formatter wraps
+  code, but not long strings or comments.
 - Check an argument with an `if` block that throws, not with
   `cond || throw(...)`.
 - No module-level mutable globals.
 - A helper used once is written inline, not as a function. The one
   exception is a script's `main`, which keeps its loops out of global scope.
+- Code in docstrings and in the manual follows the same layout. The
+  formatter does not reach it.
 
 In general, follow the style of the file you are editing.
+
+The commit that first formatted the code (#131) is listed in
+`.git-blame-ignore-revs`, which GitHub's blame view skips. To skip it in
+`git blame` too, run `git config blame.ignoreRevsFile .git-blame-ignore-revs`
+once.
 
 ## Running the tests
 
