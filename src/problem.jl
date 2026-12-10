@@ -100,26 +100,7 @@ struct RandomizedTukeyProblem{
             throw(ArgumentError("responses contain $nans NaN values"))
         end
 
-        if clusters !== nothing
-            nblocks = size(responses, 1)
-            if length(clusters) != nblocks
-                msg = "$(length(clusters)) cluster labels for $nblocks blocks"
-                throw(DimensionMismatch(msg))
-            end
-
-            missings = count(ismissing, clusters)
-            if missings != 0
-                msg = "cluster labels contain $missings missing values"
-                throw(ArgumentError(msg))
-            end
-
-            if length(unique(clusters)) < 2
-                msg =
-                    "need at least two clusters; with one, every " *
-                    "arrangement has the observed range"
-                throw(ArgumentError(msg))
-            end
-        end
+        _check_clusters(clusters, size(responses, 1))
 
         return new{typeof(responses), typeof(treatments), typeof(clusters)}(
             responses,
@@ -127,6 +108,34 @@ struct RandomizedTukeyProblem{
             clusters,
         )
     end
+end
+
+# Throw if the cluster labels do not fit the `nblocks` blocks of a problem;
+# without clusters there is nothing to check.
+function _check_clusters(::Nothing, nblocks)
+    return nothing
+end
+
+function _check_clusters(clusters::AbstractVector, nblocks)
+    if length(clusters) != nblocks
+        msg = "$(length(clusters)) cluster labels for $nblocks blocks"
+        throw(DimensionMismatch(msg))
+    end
+
+    missings = count(ismissing, clusters)
+    if missings != 0
+        msg = "cluster labels contain $missings missing values"
+        throw(ArgumentError(msg))
+    end
+
+    if length(unique(clusters)) < 2
+        msg =
+            "need at least two clusters; with one, every " *
+            "arrangement has the observed range"
+        throw(ArgumentError(msg))
+    end
+
+    return nothing
 end
 
 function RandomizedTukeyProblem(

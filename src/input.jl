@@ -27,10 +27,6 @@ function tidy_matrix(blocks, treatments, responses, clusters=nothing)
             "and $nrows responses"
         throw(DimensionMismatch(msg))
     end
-    if clusters !== nothing && length(clusters) != nrows
-        msg = "$(length(clusters)) cluster labels for $nrows responses"
-        throw(DimensionMismatch(msg))
-    end
 
     block_index = Dict{eltype(blocks), Int}()
     treatment_index = Dict{eltype(treatments), Int}()
@@ -82,25 +78,40 @@ function tidy_matrix(blocks, treatments, responses, clusters=nothing)
         end
     end
 
-    labels = nothing
-    if clusters !== nothing
-        labels = Vector{eltype(clusters)}(undef, nblocks)
-        labelled = falses(nblocks)
-        for i in eachindex(clusters)
-            row = rows[i]
-            if !labelled[row]
-                labels[row] = clusters[i]
-                labelled[row] = true
-            elseif !isequal(labels[row], clusters[i])
-                msg =
-                    "block $(repr(blocks[i])) is in two clusters, " *
-                    "$(repr(labels[row])) and $(repr(clusters[i]))"
-                throw(ArgumentError(msg))
-            end
+    labels = _block_clusters(clusters, blocks, rows, nblocks)
+
+    return (responses=matrix, treatments=names, clusters=labels)
+end
+
+# The cluster label of each of the `nblocks` blocks of `tidy_matrix`, from
+# the label of each row; `rows` is the block of each row. Without clusters,
+# `nothing`.
+function _block_clusters(::Nothing, blocks, rows, nblocks)
+    return nothing
+end
+
+function _block_clusters(clusters::AbstractVector, blocks, rows, nblocks)
+    if length(clusters) != length(rows)
+        msg = "$(length(clusters)) cluster labels for $(length(rows)) responses"
+        throw(DimensionMismatch(msg))
+    end
+
+    labels = Vector{eltype(clusters)}(undef, nblocks)
+    labelled = falses(nblocks)
+    for i in eachindex(clusters)
+        row = rows[i]
+        if !labelled[row]
+            labels[row] = clusters[i]
+            labelled[row] = true
+        elseif !isequal(labels[row], clusters[i])
+            msg =
+                "block $(repr(blocks[i])) is in two clusters, " *
+                "$(repr(labels[row])) and $(repr(clusters[i]))"
+            throw(ArgumentError(msg))
         end
     end
 
-    return (responses=matrix, treatments=names, clusters=labels)
+    return labels
 end
 
 """
@@ -206,10 +217,7 @@ function _table_responses(table, block, treatment, response, cluster)
         throw(ArgumentError(msg))
     end
 
-    clusters = nothing
-    if haskey(asked, :cluster)
-        clusters = Tables.getcolumn(columns, asked[:cluster])
-    end
+    clusters = _column(columns, get(asked, :cluster, nothing))
 
     return tidy_matrix(
         Tables.getcolumn(columns, asked[:block]),
@@ -237,10 +245,16 @@ function _wide_table(columns, available, block, cluster)
     data = [Tables.getcolumn(columns, name) for name in treatments]
     (; responses, treatments) = wide_matrix(treatments, data)
 
-    clusters = nothing
-    if cluster !== nothing
-        clusters = collect(Tables.getcolumn(columns, cluster))
-    end
+    clusters = _column(columns, cluster)
 
     return (; responses, treatments, clusters)
+end
+
+# The column `name` of a table, or `nothing` for no column.
+function _column(columns, ::Nothing)
+    return nothing
+end
+
+function _column(columns, name)
+    return collect(Tables.getcolumn(columns, name))
 end

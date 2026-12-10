@@ -72,6 +72,10 @@ The formatter does not cover everything. Follow these rules by hand:
 - No module-level mutable globals.
 - A helper used once is written inline, not as a function. The one
   exception is a script's `main`, which keeps its loops out of global scope.
+- Choose what to do by the type of a value with the methods of one
+  function, not with an `if` on its type or on `nothing`: `_notify(monitor,
+  run)` and `_notify(::NoMonitor, run)`. Such methods are not single-use
+  helpers, even when each is called from one place.
 - A function that returns several values returns a named tuple, with each
   value named for what it is: `(; lower, upper)`, not `(lower, upper)`.
   Callers unpack it by name, `(; lower, upper) = hdi(p)`, or take a field,

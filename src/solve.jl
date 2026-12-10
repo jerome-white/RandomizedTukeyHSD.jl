@@ -134,24 +134,9 @@ function _init(
     end
 
     # blocks in columns, so that a trial shuffles and adds along memory
-    shuffled = Matrix{Float64}(transpose(problem.responses))
-    nblocks = size(shuffled, 2)
-
-    # Giving every block of a cluster the same arrangement is the same as
-    # shuffling the sum of its blocks (#121, #130): one column per cluster,
-    # in the order the clusters first appear, adding its blocks in order.
-    if problem.clusters !== nothing
-        index = Dict{eltype(problem.clusters), Int}()
-        for label in problem.clusters
-            get!(index, label, length(index) + 1)
-        end
-
-        summed = zeros(size(shuffled, 1), length(index))
-        for (b, label) in enumerate(problem.clusters)
-            summed[:, index[label]] .+= view(shuffled, :, b)
-        end
-        shuffled = summed
-    end
+    transposed = Matrix{Float64}(transpose(problem.responses))
+    nblocks = size(transposed, 2)
+    shuffled = _cluster_sums(transposed, problem.clusters)
 
     means = Vector{Float64}(undef, size(shuffled, 1))
     means = _row_means!(means, shuffled, nblocks)
@@ -193,6 +178,29 @@ function _init(
         0,
         0,
     )
+end
+
+# The matrix the trials shuffle, from the responses with blocks in columns.
+# Without clusters, it is that matrix. With them, it has one column per
+# cluster, in the order the clusters first appear, adding its blocks in
+# order: giving every block of a cluster the same arrangement is the same
+# as shuffling the sum of its blocks (#121, #130).
+function _cluster_sums(transposed, ::Nothing)
+    return transposed
+end
+
+function _cluster_sums(transposed, clusters::AbstractVector)
+    index = Dict{eltype(clusters), Int}()
+    for label in clusters
+        get!(index, label, length(index) + 1)
+    end
+
+    summed = zeros(size(transposed, 1), length(index))
+    for (b, label) in enumerate(clusters)
+        summed[:, index[label]] .+= view(transposed, :, b)
+    end
+
+    return summed
 end
 
 """
