@@ -111,3 +111,35 @@ function exact_pvalues(responses; tol=1e-9)
 
     return counts ./ total
 end
+
+# The exact p-values when the blocks of a cluster share one arrangement:
+# every arrangement of the treatments for each cluster, applied to all of
+# its blocks, with the treatment means taken over the blocks directly. It
+# does not sum the clusters, as the library does, so it checks that
+# shortcut. `clusters` has one label per row of `responses`.
+function exact_clustered_pvalues(responses, clusters; tol=1e-9)
+    (nblocks, ntreatments) = size(responses)
+    means = column_means(responses)
+    pairs = [(j, k) for j in 1:(ntreatments - 1) for k in (j + 1):ntreatments]
+    observed = [abs(means[j] - means[k]) for (j, k) in pairs]
+
+    labels = unique(clusters)
+    arrangements = permutations_of(ntreatments)
+    counts = zeros(Int, length(pairs))
+    total = 0
+
+    choices = Iterators.product(ntuple(_ -> arrangements, length(labels))...)
+    for choice in choices
+        arrangement = Dict(zip(labels, choice))
+        shuffled = [
+            responses[t, arrangement[clusters[t]][s]] for
+            t in 1:nblocks, s in 1:ntreatments
+        ]
+        m = column_means(shuffled)
+        d = maximum(m) - minimum(m)
+        counts .+= d .>= observed .- tol
+        total += 1
+    end
+
+    return counts ./ total
+end

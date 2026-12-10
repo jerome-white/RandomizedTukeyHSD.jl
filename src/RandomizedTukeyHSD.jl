@@ -66,14 +66,15 @@ end
 
 # The mean of each row of `data` (treatments x blocks), adding the blocks
 # in order. `sum` and `mean` do not fix the order of the additions, and the
-# observed means and the trial means must round identically.
-function _row_means!(means, data)
-    (ntreatments, nblocks) = size(data)
-
-    for t in 1:ntreatments
+# observed means and the trial means must round identically. With clusters,
+# the columns of `data` are the sums of the blocks of each cluster, and
+# `nblocks` is the number of blocks, so that the means are still those of
+# the blocks.
+function _row_means!(means, data, nblocks=size(data, 2))
+    for t in axes(data, 1)
         total = 0.0
-        for b in 1:nblocks
-            total += data[t, b]
+        for c in axes(data, 2)
+            total += data[t, c]
         end
         means[t] = total / nblocks
     end
@@ -83,12 +84,13 @@ end
 
 # Fill `ranges` with the range of the treatment means of that many trials,
 # which are trials `first`, `first + 1`, ... of the run. `observed` holds
-# the responses as observed, treatments x blocks; `data` and `means` are
-# scratch space of the caller, a matrix of that size and a vector of one
-# number per treatment. Every trial shuffles the responses as observed, not
-# the arrangement the trial before left, so that a trial depends on its own
-# stream alone.
-function _trials!(ranges, data, means, observed, base, first)
+# the responses as observed, treatments x blocks (or x clusters, summed over
+# the blocks of each), and `nblocks` is the number of blocks; `data` and
+# `means` are scratch space of the caller, a matrix of the size of
+# `observed` and a vector of one number per treatment. Every trial shuffles
+# the responses as observed, not the arrangement the trial before left, so
+# that a trial depends on its own stream alone.
+function _trials!(ranges, data, means, observed, nblocks, base, first)
     for i in eachindex(ranges)
         rng = _stream(base, first + i - 1)
         copyto!(data, observed)
@@ -96,7 +98,7 @@ function _trials!(ranges, data, means, observed, base, first)
             _shuffle!(rng, col)
         end
 
-        _row_means!(means, data)
+        _row_means!(means, data, nblocks)
         (low, high) = extrema(means)
         ranges[i] = high - low
     end

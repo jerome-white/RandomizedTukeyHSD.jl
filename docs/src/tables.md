@@ -48,6 +48,19 @@ treatment with more than one row is rejected too (see
 [Blocks that are not independent](@ref)). A real matrix takes the matrix
 constructor.
 
+In either shape, `cluster` names a column that labels the cluster of each
+block, for blocks that were sampled together (see
+[Blocks that are not independent](@ref)). In a tidy table every row of a
+block must have the same label; in a wide table the column is left out of
+the treatments.
+
+```@example tables
+clustered = merge(tidy, (site=repeat(["s1", "s1", "s2", "s2"], 3),))
+problem = RandomizedTukeyProblem(clustered; block=:dataset, treatment=:model,
+                                 response=:accuracy, cluster=:site)
+solve(problem, rule; rng=Xoshiro(1))
+```
+
 ## Reading a CSV
 
 There is no command-line tool: you call the function from your own Julia

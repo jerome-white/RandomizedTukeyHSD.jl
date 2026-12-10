@@ -8,6 +8,20 @@ repository.
 
 ## Unreleased
 
+### Added: clusters of blocks (#130)
+
+Blocks that were sampled together, such as the patients of one clinic, can
+be given a cluster label: `clusters`, one label per row, with a matrix, and
+`cluster`, the name of a column, with a table. In a trial every block of a
+cluster gets the same arrangement of the treatments, and different clusters
+are arranged independently. The treatment means are still those of the
+blocks; only the p-values change.
+
+Without clusters, the results are those of 0.2.0 to the last bit. With
+them, a run shuffles one column per cluster, so it takes less time than
+without. "Blocks that are not independent" in the manual says what clusters
+are for and what few clusters do to the p-values.
+
 ### Breaking: `hdi` returns a named tuple (#132)
 
 `hdi(p)` returns `(lower=..., upper=...)` in place of the plain tuple
